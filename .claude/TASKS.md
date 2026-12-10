@@ -164,24 +164,44 @@ inherit:
       `require` rather than `require-dev` with the other seven packages, and
       `analyzer-controllers` is missing from `require-dev`
 
-### Sprint 6.1 — Service Analyzer (`codeatlas/analyzer-services`)
+### Sprint 6.1 — Service Analyzer (`codeatlas/analyzer-services`) — ✅ complete
 
-- ⬜ Core class-shape extraction surface per D1, with `ControllerExtractor`
+- ✅ Core class-shape extraction surface per D1, with `ControllerExtractor`
       retrofitted onto it
-- ⬜ Detection: `FileType::Service` files, plus `bind` / `singleton` / `scoped`
-      calls parsed from `FileType::Provider` files -- this fills the schema's
-      `interface` field and catches services registered outside `app/Services/`
-- ⬜ `service::{fqcn}` nodes with metadata matching JSON_SCHEMA.md's Services
+- ✅ Detection: `FileType::Service` files, plus `bind` / `singleton` / `scoped`
+      / `bindIf` / `singletonIf` / `instance` calls parsed from
+      `FileType::Provider` files -- this fills the schema's `interface` field
+      and catches services registered outside `app/Services/`
+- ✅ `service::{fqcn}` nodes with metadata matching JSON_SCHEMA.md's Services
       Result exactly
-- ⬜ `DependsOn` edges by the namespace convention the controller analyzer
+- ✅ `DependsOn` edges by the namespace convention the controller analyzer
       already uses; `Extends` / `Implements` / `UsesTrait` per D2
-- ⬜ **`CallSiteExtractor`** -- the new capability. Maps constructor-injected
+- ✅ **`CallSiteExtractor`** -- the new capability. Maps constructor-injected
       properties (promoted params and `$this->x = $x` assignments) to FQCNs,
       then walks each method for `$this->prop->method()` call sites and
       resolves the target. Produces `methods[].calls` and the first
       `EdgeType::Calls` edges any analyzer has emitted.
-- ⬜ Fixture app with a nested service -> service -> repository chain
-- ⬜ Unit matrix + integration join suite
+- ✅ Fixture app (`app-services`) carrying the whole chain: route -> middleware
+      -> controller -> service -> service -> repository -> model, plus a
+      provider that binds a contract and an abstract base service
+- ✅ Unit matrix + integration join suite -- **55 tests in the package**, and
+      the join suite proves all four analyzers merge with no dangling endpoint
+      outside `repository::` / `model::`, which await their own analyzers
+- ✅ Registered in every gate from the start (`composer.json`,
+      `phpunit.xml.dist`, `phpstan.neon.dist`, `split.yml`, `CodeAtlasFactory`),
+      with a factory test that names each bundled analyzer so a future missing
+      registration fails loudly instead of silently
+
+**One Calls edge per target, not per call.** `Edge::make` derives an edge ID
+from source + target + type, so per-method edges collapse in the merged graph
+and lose every label but the first. Each target gets one edge labelled
+`create()` or `3 methods`, with each method and line in edge metadata and the
+per-call-site detail in the node's.
+
+**What a call site will not do is guess.** Chained returns,
+`$container->make(...)`, variables from outside the constructor, and
+`self::` / `static::` / `parent::` are skipped. A static map that invents an
+edge is worse than one that admits a gap.
 
 ### Sprint 6.2 — Repository Analyzer (`codeatlas/analyzer-repositories`)
 

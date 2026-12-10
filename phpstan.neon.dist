@@ -9,6 +9,7 @@ parameters:
         - packages/analyzers/routes/src
         - packages/analyzers/middleware/src
         - packages/analyzers/controllers/src
+        - packages/analyzers/services/src
         - packages/exporters/json/src
 
     tmpDir: .phpstan

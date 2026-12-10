@@ -77,10 +77,17 @@ final class BindingExtractor
                 continue;
             }
 
-            $args = array_values(array_filter(
-                $call->args,
-                static fn(mixed $arg): bool => $arg instanceof Arg,
-            ));
+            // Narrowed by hand rather than with array_filter: args are
+            // Arg|VariadicPlaceholder, and a callback-based filter does
+            // not narrow the result type, so $args[0]->value would not
+            // be provably defined.
+            $args = [];
+
+            foreach ($call->args as $arg) {
+                if ($arg instanceof Arg) {
+                    $args[] = $arg;
+                }
+            }
 
             if (count($args) < 2) {
                 continue;

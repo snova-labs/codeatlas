@@ -22,6 +22,7 @@ jobs:
           - { path: packages/analyzers/routes, repo: codeatlas-analyzer-routes }
           - { path: packages/analyzers/middleware, repo: codeatlas-analyzer-middleware }
           - { path: packages/analyzers/controllers, repo: codeatlas-analyzer-controllers }
+          - { path: packages/analyzers/services, repo: codeatlas-analyzer-services }
           - { path: packages/exporters/json, repo: codeatlas-exporter-json }
           - { path: packages/laravel, repo: codeatlas-laravel }
     steps:

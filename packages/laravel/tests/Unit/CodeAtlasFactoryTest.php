@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use CodeAtlas\Contracts\AnalyzerInterface;
 use CodeAtlas\Contracts\ParserInterface;
 use CodeAtlas\Contracts\ScannerInterface;
 use CodeAtlas\Contracts\ValueObjects\ExportConfig;
@@ -15,8 +16,21 @@ describe('CodeAtlasFactory', function (): void {
 
         expect($container->has(ParserInterface::class))->toBeTrue();
         expect($container->has(ScannerInterface::class))->toBeTrue();
-        expect($container->tagged(PluginLoader::TAG_ANALYZER))->toHaveCount(3);
+        expect($container->tagged(PluginLoader::TAG_ANALYZER))->toHaveCount(4);
         expect($container->tagged(PluginLoader::TAG_EXPORTER))->toHaveCount(1);
+    });
+
+    it('tags every bundled analyzer by name, so a missing registration is visible', function (): void {
+        ['container' => $container] = CodeAtlasFactory::make();
+
+        $names = array_map(
+            fn(AnalyzerInterface $analyzer): string => $analyzer->name(),
+            $container->tagged(PluginLoader::TAG_ANALYZER),
+        );
+
+        sort($names);
+
+        expect($names)->toBe(['controllers', 'middleware', 'routes', 'services']);
     });
 
     it('registers the parser as a singleton', function (): void {
