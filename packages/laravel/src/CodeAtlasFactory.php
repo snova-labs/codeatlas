@@ -8,6 +8,8 @@ use CodeAtlas\Analyzers\Controllers\ControllerAnalyzer;
 use CodeAtlas\Analyzers\Controllers\ControllerAnalyzerPlugin;
 use CodeAtlas\Analyzers\Middleware\MiddlewareAnalyzer;
 use CodeAtlas\Analyzers\Middleware\MiddlewareAnalyzerPlugin;
+use CodeAtlas\Analyzers\Repositories\RepositoryAnalyzer;
+use CodeAtlas\Analyzers\Repositories\RepositoryAnalyzerPlugin;
 use CodeAtlas\Analyzers\Routes\RouteAnalyzer;
 use CodeAtlas\Analyzers\Routes\RouteAnalyzerPlugin;
 use CodeAtlas\Analyzers\Services\ServiceAnalyzer;
@@ -69,12 +71,14 @@ final class CodeAtlasFactory
             MiddlewareAnalyzerPlugin::class,
             ControllerAnalyzerPlugin::class,
             ServiceAnalyzerPlugin::class,
+            RepositoryAnalyzerPlugin::class,
             JsonExporterPlugin::class,
         ]);
         $loader->tagAnalyzer(RouteAnalyzer::class);
         $loader->tagAnalyzer(MiddlewareAnalyzer::class);
         $loader->tagAnalyzer(ControllerAnalyzer::class);
         $loader->tagAnalyzer(ServiceAnalyzer::class);
+        $loader->tagAnalyzer(RepositoryAnalyzer::class);
         $loader->tagExporter(JsonExporter::class);
 
         $events = new EventBus();

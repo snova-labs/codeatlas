@@ -318,6 +318,92 @@ migrates          → migration → table
 }
 ```
 
+### Repositories Result
+
+A repository is the layer between a service and a model, so its result answers
+two questions the other analyzers cannot: **which model does this repository
+speak for**, and **which of its methods actually run queries**.
+
+```json
+{
+  "repositories": [
+    {
+      "id": "repository::App\\Repositories\\UserRepository",
+      "fqcn": "App\\Repositories\\UserRepository",
+      "name": "UserRepository",
+      "namespace": "App\\Repositories",
+      "interface": "App\\Contracts\\UserRepositoryInterface",
+      "model": "App\\Models\\User",
+      "model_source": "constructor",
+      "parent": "App\\Repositories\\BaseRepository",
+      "interfaces": ["App\\Contracts\\UserRepositoryInterface"],
+      "traits": ["App\\Repositories\\Concerns\\Paginates"],
+      "query_methods": ["find", "findByEmail", "activePaginated"],
+      "methods": [
+        {
+          "name": "findByEmail",
+          "visibility": "public",
+          "parameters": [
+            { "name": "email", "type": "string", "nullable": false, "default": null }
+          ],
+          "return_type": "?App\\Models\\User",
+          "attributes": [],
+          "line_start": 28,
+          "line_end": 34,
+          "calls": ["App\\Models\\User::query"],
+          "queries": ["query", "where", "first"]
+        }
+      ],
+      "dependencies": [
+        { "fqcn": "App\\Models\\User", "parameter": "model", "type": "constructor" }
+      ],
+      "abstract": false,
+      "file": {
+        "path": "app/Repositories/UserRepository.php",
+        "line_start": 12,
+        "line_end": 88
+      }
+    }
+  ]
+}
+```
+
+#### `model` and `model_source`
+
+`model` is the model FQCN this repository is inferred to operate on, and
+`model_source` records **how that was inferred**, because the four routes to it
+are not equally reliable. The analyzer takes the first that yields a result, in
+this order:
+
+| `model_source` | Inferred from | Example |
+|---|---|---|
+| `constructor` | A constructor dependency in the model namespace | `__construct(private User $model)` |
+| `property` | A class-constant or string property naming a model | `protected $model = User::class;` |
+| `static_call` | Static calls on a model class inside method bodies | `User::query()->where(...)` |
+| `return_type` | A method return type in the model namespace | `public function find(int $id): ?User` |
+
+`model` and `model_source` are both `null` when none of the four applies. A
+repository with no inferable model is reported as such rather than guessed at:
+`model_source` exists so a consumer can tell a declared relationship from an
+inferred one, and the UI can present a `return_type` inference more tentatively
+than a `constructor` one.
+
+When a model is inferred, the repository emits a `DependsOn` edge to
+`model::{fqcn}` carrying `model_source` in its metadata. Where the inference
+came from a static call, the usual `Calls` edge to that model is emitted too.
+
+#### `queries` and `query_methods`
+
+`queries` lists the query-builder and model method names invoked in a method
+body, in source order, after the receiver resolves to the repository's model or
+to a query builder. `query_methods` is the list of method names whose `queries`
+is non-empty — the repository's actual data-access surface, as opposed to its
+mapping and formatting helpers.
+
+Neither field claims to be SQL. CodeAtlas does not execute code, so a query
+assembled dynamically, or one reached through a receiver the call-site resolver
+cannot type, contributes nothing to either field rather than a guess.
+
 ### Events Result
 
 ```json

@@ -32,6 +32,9 @@
         <testsuite name="analyzer-services">
             <directory>packages/analyzers/services/tests</directory>
         </testsuite>
+        <testsuite name="analyzer-repositories">
+            <directory>packages/analyzers/repositories/tests</directory>
+        </testsuite>
         <testsuite name="exporter-json">
             <directory>packages/exporters/json/tests</directory>
         </testsuite>
@@ -46,6 +49,7 @@
             <directory>packages/analyzers/middleware/src</directory>
             <directory>packages/analyzers/controllers/src</directory>
             <directory>packages/analyzers/services/src</directory>
+            <directory>packages/analyzers/repositories/src</directory>
             <directory>packages/exporters/json/src</directory>
         </include>
     </source>
