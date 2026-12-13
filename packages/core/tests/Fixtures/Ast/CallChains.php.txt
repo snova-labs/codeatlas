@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Models\Order;
+use App\Support\Mapper as RowMapper;
+use Illuminate\Support\Facades\DB;
+use Psr\Log\LoggerInterface;
+
+class OrderRepository
+{
+    private RowMapper $mapper;
+
+    public function __construct(
+        private readonly Order $model,
+        private readonly LoggerInterface $logger,
+        RowMapper $mapper,
+        private $untyped = null,
+    ) {
+        $this->mapper = $mapper;
+        $this->unknown = $untyped;
+    }
+
+    public function longChain(): mixed
+    {
+        return $this->model->newQuery()->where('status', 'open')->orderBy('id')->limit(10)->get();
+    }
+
+    public function staticChain(): mixed
+    {
+        return Order::query()->where('paid', true)->first();
+    }
+
+    public function facadeChain(): mixed
+    {
+        return DB::table('orders')->selectRaw('count(*)')->get();
+    }
+
+    public function singleCall(): mixed
+    {
+        return $this->model->fresh();
+    }
+
+    public function twoChains(): mixed
+    {
+        $a = $this->model->newQuery()->get();
+        $b = $this->mapper->map($a)->toArray();
+
+        return [$a, $b];
+    }
+
+    public function unresolvable(): mixed
+    {
+        // Receiver is a local variable, not a typed property.
+        $builder = $this->model->newQuery();
+
+        // Dynamic method name discards the whole chain.
+        $name = 'where';
+
+        return $builder->{$name}('x')->get();
+    }
+
+    public function notAProperty(): mixed
+    {
+        // $this->unknown was assigned from an untyped parameter.
+        return $this->unknown->whatever()->chained();
+    }
+
+    public function selfCall(): mixed
+    {
+        return self::helper()->chained();
+    }
+
+    private static function helper(): self
+    {
+        return new self(new Order(), new NullLogger(), new RowMapper());
+    }
+}
