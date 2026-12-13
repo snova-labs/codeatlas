@@ -1,0 +1,6 @@
+{
+    "name": "demo/app-repositories",
+    "require": {
+        "laravel/framework": "^11.0"
+    }
+}

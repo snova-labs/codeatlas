@@ -203,20 +203,44 @@ per-call-site detail in the node's.
 `self::` / `static::` / `parent::` are skipped. A static map that invents an
 edge is worse than one that admits a gap.
 
-### Sprint 6.2 — Repository Analyzer (`codeatlas/analyzer-repositories`)
+### Sprint 6.2 — Repository Analyzer (`codeatlas/analyzer-repositories`) — ✅ complete
 
-- ⬜ **Add `### Repositories Result` to JSON_SCHEMA.md** -- it does not exist
-      yet, and rule 4 requires analyzers conform to the schema, so this comes
-      first: id, fqcn, name, interface, model, query_methods, dependencies, file
-- ⬜ Detection: `FileType::Repository` + provider bindings
-- ⬜ Model inference **with recorded provenance**, in priority order:
-      constructor dependency on `App\Models\*` > `protected $model = X::class`
-      > static query calls (`User::where(...)`) > method return/param types.
-      Storing which signal matched keeps the output honest instead of guessing
-      silently.
-- ⬜ `query_methods` extraction
-- ⬜ `DependsOn` + `Calls` edges to `model::{fqcn}`; hierarchy edges per D2
-- ⬜ Unit + integration suites
+- ✅ `### Repositories Result` written into JSON_SCHEMA.md **first**, since rule 4
+      requires a schema before an analyzer can conform to one and the section did
+      not exist
+- ✅ Detection by `FileType::Repository`, plus container bindings read from
+      `FileType::Provider` files for the `interface` field
+- ✅ **Model inference with recorded provenance** -- constructor > property >
+      static call > return type, first result wins, `null` when none applies.
+      `model_source` is the point: a model read off a constructor signature is a
+      fact about the code, one guessed from a return type is a reading of it, and
+      a map that presents both with equal confidence is worse than one that admits
+      the difference. `isDeclared()` splits them; the node carries a
+      `model-inferred` tag and the edge reads `model (inferred)`.
+- ✅ `queries` and `query_methods` -- the repository's real data-access surface,
+      separated from its mapping helpers
+- ✅ `DependsOn` edge to `model::{fqcn}` carrying `model_source` in metadata, with
+      the model excluded from the ordinary dependency edges so it gets one edge
+      rather than two; `Calls` edges; hierarchy edges per D2
+- ✅ Fixture app with one repository per inference route plus two negative cases:
+      one that queries through `DB::table()` and so has query methods but no
+      inferable model, and one that is a repository in name and location only
+- ✅ **47 tests in the package**, and the integration suite merges all five
+      analyzers and asserts that `model::` is now the *only* unresolved endpoint
+      class left in the graph
+- ✅ Registered in every gate before the first test was written
+
+**Two primitives went into core, not the analyzer** (per D1, and because rule 2
+forbids importing across analyzers):
+
+- `CallChainExtractor` -- a query builder is invisible to per-call resolution,
+  since in `User::query()->where(...)->first()` only `query()` has a receiver
+  that can be typed. Following return types would mean resolving the whole
+  framework, so chains are read syntactically from the root outward. Only
+  maximal chains are returned; every inner link is a `MethodCall` node too.
+- `ClassPairExtractor` -- the AST half of reading a registration. The method
+  names are the caller's, so core holds no framework knowledge. The services
+  `BindingExtractor` was retrofitted onto it and its 55 tests passed unchanged.
 
 ### Sprint 6.3 — UI + v0.3.0 release
 

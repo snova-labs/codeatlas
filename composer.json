@@ -42,6 +42,7 @@
         "codeatlas/analyzer-middleware": "@dev",
         "codeatlas/analyzer-controllers": "@dev",
         "codeatlas/analyzer-services": "@dev",
+        "codeatlas/analyzer-repositories": "@dev",
         "codeatlas/exporter-json": "@dev",
         "laravel/pint": "^1.18",
         "pestphp/pest": "^3.5",
@@ -60,6 +61,7 @@
         "CodeAtlas\\Analyzers\\Controllers\\Tests\\": "packages/analyzers/controllers/tests/",
         "CodeAtlas\\Analyzers\\Middleware\\Tests\\": "packages/analyzers/middleware/tests/",
         "CodeAtlas\\Analyzers\\Services\\Tests\\": "packages/analyzers/services/tests/",
+        "CodeAtlas\\Analyzers\\Repositories\\Tests\\": "packages/analyzers/repositories/tests/",
         "CodeAtlas\\Exporters\\Json\\Tests\\": "packages/exporters/json/tests/"
         },
         "exclude-from-classmap": [
@@ -119,6 +121,13 @@
         {
             "type": "path",
             "url": "packages/analyzers/services",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/analyzers/repositories",
             "options": {
                 "symlink": true
             }

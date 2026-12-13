@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "95af87af8d8c00040fac8025eba22beb",
+    "content-hash": "e0c4831ad41c0cab49430debd49466c1",
     "packages": [],
     "packages-dev": [
         {
@@ -231,7 +231,7 @@
         },
         {
             "name": "codeatlas/analyzer-controllers",
-            "version": "dev-claude/gallant-maxwell-jct7yk",
+            "version": "dev-claude/repository-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/controllers",
@@ -294,7 +294,7 @@
         },
         {
             "name": "codeatlas/analyzer-middleware",
-            "version": "dev-claude/gallant-maxwell-jct7yk",
+            "version": "dev-claude/repository-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/middleware",
@@ -343,6 +343,69 @@
                 "laravel",
                 "middleware",
                 "static-analysis"
+            ],
+            "support": {
+                "issues": "https://github.com/snova-labs/codeatlas/issues",
+                "source": "https://github.com/snova-labs/codeatlas"
+            },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "codeatlas/analyzer-repositories",
+            "version": "dev-claude/repository-analyzer",
+            "dist": {
+                "type": "path",
+                "url": "packages/analyzers/repositories",
+                "reference": "887e257fbff62255bffb50521a472968de46c0a1"
+            },
+            "require": {
+                "codeatlas/contracts": "@dev",
+                "codeatlas/core": "@dev",
+                "php": "^8.3",
+                "psr/log": "^3.0"
+            },
+            "require-dev": {
+                "pestphp/pest": "^3.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "CodeAtlas\\Analyzers\\Repositories\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "CodeAtlas\\Analyzers\\Repositories\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jay Patel",
+                    "email": "novaprime-code@users.noreply.github.com",
+                    "homepage": "https://github.com/novaprime-code",
+                    "role": "Core Contributors"
+                },
+                {
+                    "name": "Ishwari Raut",
+                    "email": "snova-code@users.noreply.github.com",
+                    "homepage": "https://github.com/snova-code",
+                    "role": "Core Contributors"
+                }
+            ],
+            "description": "CodeAtlas repository analyzer — extracts repository classes, the model each one speaks for, and which of their methods run queries, from Laravel applications.",
+            "keywords": [
+                "ast",
+                "codeatlas",
+                "laravel",
+                "repositories",
+                "static-analysis",
+                "visualization"
             ],
             "support": {
                 "issues": "https://github.com/snova-labs/codeatlas/issues",
@@ -423,7 +486,7 @@
         },
         {
             "name": "codeatlas/analyzer-services",
-            "version": "dev-claude/gallant-maxwell-jct7yk",
+            "version": "dev-claude/repository-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/services",
@@ -11011,6 +11074,7 @@
     "stability-flags": {
         "codeatlas/analyzer-controllers": 20,
         "codeatlas/analyzer-middleware": 20,
+        "codeatlas/analyzer-repositories": 20,
         "codeatlas/analyzer-routes": 20,
         "codeatlas/analyzer-services": 20,
         "codeatlas/contracts": 20,

@@ -10,6 +10,7 @@ parameters:
         - packages/analyzers/middleware/src
         - packages/analyzers/controllers/src
         - packages/analyzers/services/src
+        - packages/analyzers/repositories/src
         - packages/exporters/json/src
 
     tmpDir: .phpstan
