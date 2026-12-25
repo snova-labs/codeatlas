@@ -1,5 +1,6 @@
 import type { AnalysisEdge, AnalysisNode, NodeType } from '../types/analysis';
 import type { AtlasFlowNode } from '../components/graph/nodes/AtlasNode';
+import type { DependencyChain } from './dependency-chain';
 import type { Edge as FlowEdge } from '@xyflow/react';
 
 const COLUMN_ORDER: NodeType[] = [
@@ -105,4 +106,43 @@ export function layoutGraph(
     }));
 
   return { flowNodes, flowEdges };
+}
+
+/** Stroke width and color applied to an edge on the highlighted chain. */
+const CHAIN_EDGE_STYLE = { stroke: 'var(--atlas-accent)', strokeWidth: 2 } as const;
+const DIMMED_EDGE_STYLE = { opacity: 0.15 } as const;
+
+/**
+ * Fade everything that is not on the given dependency chain.
+ *
+ * Returns the input untouched when highlighting is off or the chain is
+ * empty, so an unselected graph renders exactly as it did before. Kept
+ * separate from layoutGraph because layout is expensive and depends only on
+ * the document, while highlighting changes on every selection.
+ */
+export function highlightChain(
+  flowNodes: AtlasFlowNode[],
+  flowEdges: FlowEdge[],
+  chain: DependencyChain,
+  enabled = true,
+): { flowNodes: AtlasFlowNode[]; flowEdges: FlowEdge[] } {
+  if (!enabled || chain.nodeIds.size === 0) {
+    return { flowNodes, flowEdges };
+  }
+
+  return {
+    flowNodes: flowNodes.map((node) => ({
+      ...node,
+      data: { ...node.data, dimmed: !chain.nodeIds.has(node.id) },
+    })),
+    flowEdges: flowEdges.map((edge) => {
+      const onChain = chain.edgeIds.has(edge.id);
+
+      return {
+        ...edge,
+        animated: onChain,
+        style: onChain ? CHAIN_EDGE_STYLE : DIMMED_EDGE_STYLE,
+      };
+    }),
+  };
 }

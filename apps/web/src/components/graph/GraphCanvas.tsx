@@ -6,7 +6,9 @@ import '@xyflow/react/dist/style.css';
 
 import { useAnalysisStore } from '../../stores/analysisStore';
 import { useGraphStore } from '../../stores/graphStore';
-import { layoutGraph } from '../../lib/graph-layout';
+import { useUiStore } from '../../stores/uiStore';
+import { dependencyChain } from '../../lib/dependency-chain';
+import { highlightChain, layoutGraph } from '../../lib/graph-layout';
 import { AtlasNode } from './nodes/AtlasNode';
 import type { AtlasFlowNode } from './nodes/AtlasNode';
 
@@ -20,15 +22,23 @@ export function GraphCanvas(): React.JSX.Element {
   const document = useAnalysisStore((s) => s.document);
   const selectedNodeId = useGraphStore((s) => s.selectedNodeId);
   const selectNode = useGraphStore((s) => s.selectNode);
+  const chainHighlight = useUiStore((s) => s.chainHighlight);
   const { fitView, setCenter, getNode } = useReactFlow();
 
-  const { flowNodes, flowEdges } = useMemo(() => {
+  // Layout depends only on the document, so it is not recomputed on selection.
+  const laidOut = useMemo(() => {
     if (document === null) {
       return { flowNodes: [], flowEdges: [] };
     }
 
     return layoutGraph(document.graph.nodes, document.graph.edges);
   }, [document]);
+
+  const { flowNodes, flowEdges } = useMemo(() => {
+    const chain = dependencyChain(document?.graph.edges ?? [], selectedNodeId);
+
+    return highlightChain(laidOut.flowNodes, laidOut.flowEdges, chain, chainHighlight);
+  }, [document, laidOut, selectedNodeId, chainHighlight]);
 
   const nodesWithSelection = useMemo(
     () =>

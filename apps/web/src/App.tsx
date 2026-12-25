@@ -11,6 +11,8 @@ export default function App(): React.JSX.Element {
   const document = useAnalysisStore((s) => s.document);
   const clear = useAnalysisStore((s) => s.clear);
   const theme = useUiStore((s) => s.theme);
+  const chainHighlight = useUiStore((s) => s.chainHighlight);
+  const toggleChainHighlight = useUiStore((s) => s.toggleChainHighlight);
 
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
@@ -26,8 +28,21 @@ export default function App(): React.JSX.Element {
               </span>
               <button
                 type="button"
+                onClick={toggleChainHighlight}
+                aria-pressed={chainHighlight}
+                title="Dim everything off the selected node's dependency chain"
+                className={`ml-auto rounded border px-2 py-0.5 text-xs ${
+                  chainHighlight
+                    ? 'border-atlas-accent text-atlas-text-primary'
+                    : 'border-atlas-border text-atlas-text-secondary hover:bg-atlas-bg-tertiary'
+                }`}
+              >
+                Chain highlight
+              </button>
+              <button
+                type="button"
                 onClick={clear}
-                className="ml-auto rounded border border-atlas-border px-2 py-0.5 text-xs text-atlas-text-secondary hover:bg-atlas-bg-tertiary"
+                className="rounded border border-atlas-border px-2 py-0.5 text-xs text-atlas-text-secondary hover:bg-atlas-bg-tertiary"
               >
                 Load another
               </button>
