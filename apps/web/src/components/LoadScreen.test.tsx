@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { LoadScreen } from './LoadScreen';
 import { useAnalysisStore } from '../stores/analysisStore';
-import fixtureRaw from '../fixtures/analysis.json?raw';
+import { document, node } from '../test-support/document';
 
 describe('LoadScreen', () => {
   beforeEach(() => {
@@ -13,15 +13,16 @@ describe('LoadScreen', () => {
   it('loads a valid analysis file via the picker', async () => {
     render(<LoadScreen />);
 
-    const file = new File([fixtureRaw], 'codeatlas-analysis.json', { type: 'application/json' });
-    file.text = vi.fn().mockResolvedValue(fixtureRaw);
+    const raw = JSON.stringify(document({ nodes: [node('route::get::/orders')] }));
+    const file = new File([raw], 'codeatlas-analysis.json', { type: 'application/json' });
+    file.text = vi.fn().mockResolvedValue(raw);
 
     fireEvent.change(screen.getByLabelText('Analysis JSON file'), {
       target: { files: [file] },
     });
 
     await waitFor(() => {
-      expect(useAnalysisStore.getState().document?.project.name).toBe('demo/controllers-app');
+      expect(useAnalysisStore.getState().document?.project.name).toBe('demo/test-app');
     });
   });
 

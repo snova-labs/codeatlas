@@ -2,9 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 import App from './App';
-import { parseAnalysisDocument } from './lib/analysis-loader';
 import { useAnalysisStore } from './stores/analysisStore';
-import fixtureRaw from './fixtures/analysis.json?raw';
+import { document, node } from './test-support/document';
 
 describe('App', () => {
   beforeEach(() => {
@@ -19,12 +18,14 @@ describe('App', () => {
   });
 
   it('renders the three-panel workspace once a document loads', () => {
-    useAnalysisStore.setState({ document: parseAnalysisDocument(fixtureRaw) });
+    useAnalysisStore.setState({
+      document: document({ nodes: [node('route::get::/orders')] }),
+    });
     render(<App />);
 
     expect(screen.getByLabelText('Node list')).toBeInTheDocument();
     expect(screen.getByTestId('graph-canvas')).toBeInTheDocument();
     expect(screen.getByLabelText('Inspector')).toBeInTheDocument();
-    expect(screen.getByText(/demo\/controllers-app/)).toBeInTheDocument();
+    expect(screen.getByText(/demo\/test-app/)).toBeInTheDocument();
   });
 });

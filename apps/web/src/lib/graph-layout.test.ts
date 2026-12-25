@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { layoutGraph, synthesizeNode } from './graph-layout';
 import { parseAnalysisDocument } from './analysis-loader';
+import { document, edge, node } from '../test-support/document';
 import fixtureRaw from '../fixtures/analysis.json?raw';
 
+/** Genuine pipeline output, used where the test needs a realistic graph. */
 const doc = parseAnalysisDocument(fixtureRaw);
 
 describe('synthesizeNode', () => {
@@ -28,19 +30,22 @@ describe('synthesizeNode', () => {
 
 describe('layoutGraph', () => {
   it('synthesizes placeholder nodes only for edge targets without real nodes', () => {
-    const { flowNodes } = layoutGraph(doc.graph.nodes, doc.graph.edges);
+    const controller = 'controller::App\\Http\\Controllers\\OrderController';
+    const service = 'service::App\\Services\\OrderService';
+    const built = document({
+      nodes: [node(controller)],
+      edges: [edge(controller, service, 'depends_on')],
+    });
 
-    // 7 real nodes + synthesized dependency/hierarchy targets (service, model, interface, trait)
-    expect(flowNodes.length).toBeGreaterThan(doc.graph.nodes.length);
-    const ids = flowNodes.map((n) => n.id);
-    expect(ids).toContain('service::App\\Services\\UserService');
-    expect(ids).toContain('model::App\\Models\\User');
+    const { flowNodes } = layoutGraph(built.graph.nodes, built.graph.edges);
 
-    // routes/middleware/controllers are REAL nodes now, not ghosts
-    const userController = flowNodes.find(
-      (n) => n.id === 'controller::App\\Http\\Controllers\\UserController',
-    );
-    expect(userController?.data.analysis.tags).not.toContain('synthesized');
+    expect(flowNodes).toHaveLength(2);
+
+    const ghost = flowNodes.find((n) => n.id === service);
+    expect(ghost?.data.analysis.tags).toContain('synthesized');
+
+    const real = flowNodes.find((n) => n.id === controller);
+    expect(real?.data.analysis.tags).not.toContain('synthesized');
   });
 
   it('keeps every edge renderable (no dangling endpoints)', () => {
