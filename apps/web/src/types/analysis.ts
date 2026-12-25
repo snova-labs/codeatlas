@@ -101,6 +101,10 @@ export interface ControllerMethod {
   attributes: string[];
   line_start: number;
   line_end: number;
+  /** Resolved call sites — services and repositories only. */
+  calls?: string[];
+  /** Query-builder methods invoked — repositories only. */
+  queries?: string[];
 }
 
 export interface ControllerDependency {
@@ -142,6 +146,63 @@ export function isMiddlewareMetadata(
   m: Record<string, unknown>,
 ): m is Record<string, unknown> & MiddlewareMetadata {
   return 'alias' in m && 'global' in m && Array.isArray(m['groups']);
+}
+
+/** Service analyzer node metadata (JSON_SCHEMA.md services result). */
+export interface ServiceMetadata {
+  fqcn: string;
+  name: string;
+  namespace: string | null;
+  parent: string | null;
+  /** The interface this service is bound to in the container, if any. */
+  interface: string | null;
+  interfaces: string[];
+  traits: string[];
+  methods: ControllerMethod[];
+  dependencies: ControllerDependency[];
+  abstract: boolean;
+}
+
+export function isServiceMetadata(
+  m: Record<string, unknown>,
+): m is Record<string, unknown> & ServiceMetadata {
+  return typeof m['fqcn'] === 'string' && 'interface' in m && Array.isArray(m['methods']);
+}
+
+/**
+ * How a repository's model was determined. Declared sources are facts about
+ * the code; inferred ones are a reading of it, so the UI says which it had.
+ * See JSON_SCHEMA.md "Repositories Result".
+ */
+export type ModelSource = 'constructor' | 'property' | 'static_call' | 'return_type';
+
+export const DECLARED_MODEL_SOURCES: ModelSource[] = ['constructor', 'property'];
+
+export function isModelSourceDeclared(source: ModelSource): boolean {
+  return DECLARED_MODEL_SOURCES.includes(source);
+}
+
+/** Repository analyzer node metadata (JSON_SCHEMA.md repositories result). */
+export interface RepositoryMetadata {
+  fqcn: string;
+  name: string;
+  namespace: string | null;
+  parent: string | null;
+  interface: string | null;
+  model: string | null;
+  model_source: ModelSource | null;
+  interfaces: string[];
+  traits: string[];
+  query_methods: string[];
+  methods: ControllerMethod[];
+  dependencies: ControllerDependency[];
+  abstract: boolean;
+}
+
+export function isRepositoryMetadata(
+  m: Record<string, unknown>,
+): m is Record<string, unknown> & RepositoryMetadata {
+  return typeof m['fqcn'] === 'string' && 'model_source' in m && Array.isArray(m['query_methods']);
 }
 
 export interface AnalysisEdge {
