@@ -26,7 +26,10 @@ describe('boundsOf', () => {
 
   it('treats a node without a declared size as a point', () => {
     expect(boundsOf([{ position: { x: 10, y: 20 } }])).toEqual({
-      minX: 10, minY: 20, maxX: 10, maxY: 20,
+      minX: 10,
+      minY: 20,
+      maxX: 10,
+      maxY: 20,
     });
   });
 });

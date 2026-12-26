@@ -10,15 +10,9 @@ const SERVICE = 'service::App\\Services\\OrderService';
 const ORPHAN = 'route::get::/health';
 
 const nodes = [node(ROUTE), node(CONTROLLER), node(SERVICE), node(ORPHAN)];
-const edges = [
-  edge(ROUTE, CONTROLLER, 'routes_to'),
-  edge(CONTROLLER, SERVICE, 'depends_on'),
-];
+const edges = [edge(ROUTE, CONTROLLER, 'routes_to'), edge(CONTROLLER, SERVICE, 'depends_on')];
 
-function highlightFrom(
-  selected: string | null,
-  enabled = true,
-): ReturnType<typeof highlightChain> {
+function highlightFrom(selected: string | null, enabled = true): ReturnType<typeof highlightChain> {
   const laidOut = layoutGraph(nodes, edges);
 
   return highlightChain(

@@ -53,9 +53,7 @@ const doc = document({
       model_source: 'constructor',
       interfaces: ['App\\Support\\Contracts\\OrderRepositoryInterface'],
       query_methods: ['recent', 'find'],
-      dependencies: [
-        { fqcn: 'App\\Models\\Order', parameter: 'model', type: 'constructor' },
-      ],
+      dependencies: [{ fqcn: 'App\\Models\\Order', parameter: 'model', type: 'constructor' }],
       methods: [
         {
           name: 'recent',

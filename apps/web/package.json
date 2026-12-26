@@ -2,7 +2,7 @@
   "name": "@codeatlas/web",
   "version": "0.0.1",
   "private": true,
-  "description": "CodeAtlas web UI — interactive architecture graphs",
+  "description": "CodeAtlas web UI \u2014 interactive architecture graphs",
   "author": "Snova Labs",
   "license": "MIT",
   "type": "module",
@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "vitest",
     "lint": "eslint .",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" && eslint --fix ."
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" && eslint --fix .",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\""
   },
   "dependencies": {
     "@monaco-editor/react": "^4.6.0",

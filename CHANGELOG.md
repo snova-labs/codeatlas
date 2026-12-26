@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — Formatting gate (Sprint 7.3)
+
+- **Prettier now runs on TypeScript, and a PR cannot land unformatted.**
+  `.prettierrc` has set `printWidth: 100` since the repo was created, and
+  nothing enforced it: `lint-staged` ran Prettier on `*.{json,md,yml,yaml}`
+  only, `*.{ts,tsx}` got `eslint --fix` alone, the frontend CI job had no
+  format step, and the `format` script is `--write`, so it could never fail
+  a build. `lint-staged` now runs Prettier before `eslint --fix` on
+  `*.{ts,tsx}` and covers `*.css`; a `format:check` script and a CI step
+  ahead of ESLint make it enforceable. Verified by watching `format:check`
+  exit 1 on a misformatted file, and by staging a misformatted `.ts` and
+  seeing the hook rewrite it
+- **Every TypeScript and CSS file reformatted** — fifteen files differed,
+  almost entirely in line wrapping. No behaviour change: `vite build` emits
+  the same content-hashed bundle before and after
+
 ### Added — Event analyzer (Sprint 7.2)
 
 - **`codeatlas/analyzer-events`** — the seventh analyzer, and the one that

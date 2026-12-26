@@ -125,11 +125,7 @@ export function ModelView({ meta }: { meta: ModelMetadata }): React.JSX.Element 
  * at runtime by a stored type column — so it shows what it is rather than an
  * invented target.
  */
-function RelationshipRow({
-  relationship,
-}: {
-  relationship: ModelRelationship;
-}): React.JSX.Element {
+function RelationshipRow({ relationship }: { relationship: ModelRelationship }): React.JSX.Element {
   const target =
     relationship.related_model === null
       ? 'polymorphic (runtime)'

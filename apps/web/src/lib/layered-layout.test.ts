@@ -84,7 +84,15 @@ describe('assignLayers', () => {
     const shapes: { nodes: LayoutNode[]; edges: LayoutEdge[] }[] = [
       {
         nodes: [n('a'), n('b'), n('c'), n('d'), n('x'), n('y')],
-        edges: [e('a', 'b'), e('b', 'c'), e('c', 'd'), e('a', 'd'), e('x', 'd'), e('a', 'y'), e('y', 'c')],
+        edges: [
+          e('a', 'b'),
+          e('b', 'c'),
+          e('c', 'd'),
+          e('a', 'd'),
+          e('x', 'd'),
+          e('a', 'y'),
+          e('y', 'c'),
+        ],
       },
       {
         nodes: [n('s'), n('t'), n('u'), n('v'), n('w')],
@@ -150,7 +158,11 @@ describe('layeredPlacement', () => {
       n('model::B', 'model'),
       n('model::C', 'model'),
     ];
-    const edges = [e('repository::R', 'model::A'), e('repository::R', 'model::B'), e('repository::R', 'model::C')];
+    const edges = [
+      e('repository::R', 'model::A'),
+      e('repository::R', 'model::B'),
+      e('repository::R', 'model::C'),
+    ];
 
     const placement = layeredPlacement(nodes, edges);
     const modelLayers = ['model::A', 'model::B', 'model::C'].map((id) => placement.get(id)?.layer);
@@ -163,7 +175,11 @@ describe('layeredPlacement', () => {
   it('does not widen the graph when a node type is added to an existing depth', () => {
     // A new analyzer emitting nodes at a depth that already exists must add
     // rows, not a column — the whole point of layering by structure.
-    const base = [n('route::r', 'route'), n('controller::c', 'controller'), n('service::s', 'service')];
+    const base = [
+      n('route::r', 'route'),
+      n('controller::c', 'controller'),
+      n('service::s', 'service'),
+    ];
     const baseEdges = [e('route::r', 'controller::c'), e('controller::c', 'service::s')];
 
     const widened = [...base, n('policy::p', 'policy')];

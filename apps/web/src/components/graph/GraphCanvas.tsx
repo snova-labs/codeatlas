@@ -139,9 +139,13 @@ export function GraphCanvas(): React.JSX.Element {
     }
 
     void setViewport(
-      initialViewport(boundsOf(laidOut.flowNodes), { width: pane.width, height: pane.height }, {
-        minZoom: READABLE_ZOOM,
-      }),
+      initialViewport(
+        boundsOf(laidOut.flowNodes),
+        { width: pane.width, height: pane.height },
+        {
+          minZoom: READABLE_ZOOM,
+        },
+      ),
     );
     // Keyed on the laid-out graph, never on the highlighted copy.
     // Highlighting rebuilds every node object on each selection, so
@@ -154,7 +158,11 @@ export function GraphCanvas(): React.JSX.Element {
   };
 
   return (
-    <div className="h-full flex-1 bg-atlas-bg-primary" data-testid="graph-canvas" ref={containerRef}>
+    <div
+      className="h-full flex-1 bg-atlas-bg-primary"
+      data-testid="graph-canvas"
+      ref={containerRef}
+    >
       <ReactFlow
         nodes={nodesWithSelection}
         edges={flowEdges}

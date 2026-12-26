@@ -29,7 +29,12 @@ const doc = document({
             name: 'index',
             visibility: 'public',
             parameters: [
-              { name: 'request', type: 'Illuminate\\Http\\Request', nullable: false, default: null },
+              {
+                name: 'request',
+                type: 'Illuminate\\Http\\Request',
+                nullable: false,
+                default: null,
+              },
             ],
             return_type: 'Illuminate\\Http\\JsonResponse',
             attributes: ['App\\Attributes\\Middleware'],
@@ -40,7 +45,12 @@ const doc = document({
             name: 'show',
             visibility: 'public',
             parameters: [
-              { name: 'request', type: 'Illuminate\\Http\\Request', nullable: false, default: null },
+              {
+                name: 'request',
+                type: 'Illuminate\\Http\\Request',
+                nullable: false,
+                default: null,
+              },
               { name: 'id', type: 'int', nullable: false, default: null },
               { name: 'format', type: '?string', nullable: true, default: "'json'" },
             ],
@@ -102,7 +112,9 @@ describe('Inspector — typed controller view', () => {
 
     expect(screen.getByText(/index\(Request \$request\): JsonResponse/)).toBeInTheDocument();
     expect(
-      screen.getByText(/show\(Request \$request, int \$id, \?string \$format = 'json'\): JsonResponse\|string/),
+      screen.getByText(
+        /show\(Request \$request, int \$id, \?string \$format = 'json'\): JsonResponse\|string/,
+      ),
     ).toBeInTheDocument();
     expect(screen.getAllByText('public').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('protected')).toBeInTheDocument();

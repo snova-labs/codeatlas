@@ -26,10 +26,31 @@ export const NODE_WIDTH = 240;
 export const NODE_HEIGHT = 56;
 
 const KNOWN_TYPES = new Set<string>([
-  'route', 'controller', 'controller_method', 'interface', 'trait', 'middleware', 'middleware_group',
-  'service', 'repository', 'model', 'model_relationship', 'event', 'listener',
-  'job', 'notification', 'policy', 'policy_method', 'command', 'schedule_entry',
-  'migration', 'factory', 'seeder', 'provider', 'config', 'view',
+  'route',
+  'controller',
+  'controller_method',
+  'interface',
+  'trait',
+  'middleware',
+  'middleware_group',
+  'service',
+  'repository',
+  'model',
+  'model_relationship',
+  'event',
+  'listener',
+  'job',
+  'notification',
+  'policy',
+  'policy_method',
+  'command',
+  'schedule_entry',
+  'migration',
+  'factory',
+  'seeder',
+  'provider',
+  'config',
+  'view',
 ]);
 
 /**
@@ -54,7 +75,9 @@ export function synthesizeNode(id: string): AnalysisNode | null {
     return null;
   }
 
-  const shortLabel = qualifier.includes('\\') ? (qualifier.split('\\').pop() ?? qualifier) : qualifier;
+  const shortLabel = qualifier.includes('\\')
+    ? (qualifier.split('\\').pop() ?? qualifier)
+    : qualifier;
 
   return {
     id,

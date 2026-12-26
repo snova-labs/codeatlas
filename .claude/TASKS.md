@@ -519,14 +519,66 @@ revisiting as a schema change, not as a silent divergence.
 
 **Known gaps — carried forward**
 
-- **Prettier has never run on TypeScript.** `lint-staged` formats
-  `*.{json,md,yml,yaml}` but gives `*.{ts,tsx}` only `eslint --fix`, and CI
-  does not check formatting either, so `.prettierrc` has been declared and
-  unenforced since the repo was set up. 15 files fail `prettier --check`,
-  all of them predating this sprint. Not bundled here: a 15-file reformat
-  would bury an analyzer review. Worth one commit of its own, plus the
-  `lint-staged` glob and a CI step.
+- ~~**Prettier has never run on TypeScript.**~~ **Closed in Sprint 7.3.**
 - `event::` is resolved, but `job::`, `policy::`, `command::` and the rest
   are not yet emitted by any analyzer — they simply have no edges pointing
   at them yet, so the graph is whole today and will need re-checking as
   each analyzer lands.
+
+---
+
+## Sprint 7.3 — Prettier gate (v0.4.0) ✅
+
+Branch `claude/prettier-gate`. The gap Sprint 7.2 recorded and deliberately
+did not bundle.
+
+**The defect**
+
+`.prettierrc` set `printWidth: 100` from the start, and nothing enforced it
+on TypeScript. `lint-staged` ran Prettier on `*.{json,md,yml,yaml}` only,
+giving `*.{ts,tsx}` `eslint --fix` alone; the frontend CI job had no format
+step; and the `format` script is `--write`, so it could never fail a build.
+Fifteen files differed.
+
+This is the third instance of one pattern in three sprints — declared and
+inert. Sprint 6.0 found analyzer packages in `composer.json` but absent
+from `phpunit.xml.dist`, Sprint 7.2 found both git hooks recorded `100644`
+so git skipped them, and this is the formatter. **A gate that does not run
+is worse than no gate, because it is mistaken for coverage.** Worth
+checking the remaining declared standards against what actually executes.
+
+**Shipped**
+
+- Two commits, each green on its own: the mechanical reformat, then the
+  gate. The reformat is skippable in review; the gate is six lines.
+- `lint-staged` runs Prettier before `eslint --fix` on `*.{ts,tsx}`, in the
+  order the `format` script already used, and now covers `*.css`.
+- `format:check` (`--check`, not `--write`) and a CI step ahead of ESLint.
+
+**Verified rather than assumed**
+
+- The gate bites: `format:check` exits **1** on a deliberately misformatted
+  file and **0** once restored.
+- The hook bites: staging a misformatted `.ts` and running `lint-staged`
+  rewrites it. Before this change that file would have committed as typed.
+- No `eslint-config-prettier` is needed. ESLint reports nothing on
+  Prettier's output, and `eslint --fix` leaves that output alone, so the
+  two are not fighting over the same lines — checked rather than adding a
+  dependency speculatively.
+- The reformat changed no behaviour: `vite build` emits
+  `index-Ba11Ayjz.js` before and after, and Vite derives that name from a
+  hash of the content, so the bundle is byte-identical.
+- The generated UI fixture is still excluded. `.prettierignore` covers it,
+  and that was re-checked against the **absolute** paths `lint-staged`
+  really passes — an earlier check of mine used a relative path, where
+  Prettier exits 2 for a missing file and the fixture looks safe for the
+  wrong reason.
+
+**Found while verifying — not fixed here**
+
+- The frontend CI job is named **"Frontend (Node 20)"** but runs
+  `node-version: 22`, while the constitution sets Node 20 LTS as the
+  minimum. So the declared floor is never exercised and the job name
+  misreports what ran. Either rename the job or test both, as the PHP job
+  already does with 8.3/8.4 — a decision worth making deliberately rather
+  than as a side effect of a formatting PR.

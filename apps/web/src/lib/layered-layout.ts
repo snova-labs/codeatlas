@@ -260,11 +260,7 @@ export function assignLayers(nodes: LayoutNode[], acyclic: LayoutEdge[]): Map<st
  * one. Place it by its type's pipeline position instead, scaled into the
  * layers the graph actually has.
  */
-function placeIsolated(
-  nodes: LayoutNode[],
-  edges: LayoutEdge[],
-  layer: Map<string, number>,
-): void {
+function placeIsolated(nodes: LayoutNode[], edges: LayoutEdge[], layer: Map<string, number>): void {
   const connected = new Set<string>();
 
   for (const edge of edges) {
@@ -325,12 +321,14 @@ export function orderWithinLayers(
   const layerIndices = [...byLayer.keys()].sort((a, b) => a - b);
 
   for (const index of layerIndices) {
-    byLayer.get(index)?.sort(
-      (a, b) =>
-        typeRank(a.type) - typeRank(b.type) ||
-        a.label.localeCompare(b.label) ||
-        a.id.localeCompare(b.id),
-    );
+    byLayer
+      .get(index)
+      ?.sort(
+        (a, b) =>
+          typeRank(a.type) - typeRank(b.type) ||
+          a.label.localeCompare(b.label) ||
+          a.id.localeCompare(b.id),
+      );
   }
 
   const position = new Map<string, number>();
@@ -396,7 +394,7 @@ export function orderWithinLayers(
       for (const node of bucket) {
         // A node with no neighbour in the adjacent layer keeps its current
         // row, so it drifts rather than jumping to the top.
-        keys.set(node.id, barycenter(node.id, neighbours) ?? (position.get(node.id) ?? 0));
+        keys.set(node.id, barycenter(node.id, neighbours) ?? position.get(node.id) ?? 0);
       }
 
       bucket.sort(
@@ -425,10 +423,7 @@ export function orderWithinLayers(
 /**
  * Place every node: which column, and which row within it.
  */
-export function layeredPlacement(
-  nodes: LayoutNode[],
-  edges: LayoutEdge[],
-): Map<string, Placement> {
+export function layeredPlacement(nodes: LayoutNode[], edges: LayoutEdge[]): Map<string, Placement> {
   const usable = usableEdges(nodes, edges);
   const acyclic = breakCycles(nodes, usable);
   const layer = assignLayers(nodes, acyclic);

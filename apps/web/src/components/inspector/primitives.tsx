@@ -49,7 +49,10 @@ export function MethodRow({ method }: { method: ControllerMethod }): React.JSX.E
         >
           {method.visibility}
         </span>
-        <span className="truncate font-mono text-atlas-text-primary" title={methodSignature(method)}>
+        <span
+          className="truncate font-mono text-atlas-text-primary"
+          title={methodSignature(method)}
+        >
           {methodSignature(method)}
         </span>
       </div>
@@ -59,7 +62,10 @@ export function MethodRow({ method }: { method: ControllerMethod }): React.JSX.E
         </div>
       )}
       {queries.length > 0 && (
-        <div className="truncate pl-12 font-mono text-xs text-atlas-text-muted" title={queries.join(' → ')}>
+        <div
+          className="truncate pl-12 font-mono text-xs text-atlas-text-muted"
+          title={queries.join(' → ')}
+        >
           <span aria-hidden>⛁ </span>
           {queries.join('()→')}()
         </div>
