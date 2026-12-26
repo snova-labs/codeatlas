@@ -24,6 +24,7 @@ describe('demo fixture contract', () => {
       'repositories',
       'models',
       'events',
+      'jobs',
     ]);
     expect(doc.errors).toEqual([]);
   });
@@ -54,6 +55,22 @@ describe('demo fixture contract', () => {
     );
   });
 
+  it('carries a service → job → job chain and a job → event hop', () => {
+    // Three analyzers meeting on the job nodes: the job analyzer emits
+    // service→job from a Bus::chain and job→job for the link, while the
+    // event analyzer emits job→event from an event() call inside handle().
+    const hop = (source: string, target: string): boolean =>
+      doc.graph.edges.some((e) => e.source === source && e.target === target);
+
+    expect(hop('service::App\\Services\\OrderService', 'job::App\\Jobs\\SendOrderInvoice')).toBe(
+      true,
+    );
+    expect(hop('job::App\\Jobs\\SendOrderInvoice', 'job::App\\Jobs\\ReconcilePayment')).toBe(true);
+    expect(hop('job::App\\Jobs\\SendOrderInvoice', 'event::App\\Events\\OrderConfirmed')).toBe(
+      true,
+    );
+  });
+
   it('exercises every node type the UI can render today', () => {
     const types = new Set(doc.graph.nodes.map((n) => n.type));
 
@@ -62,6 +79,7 @@ describe('demo fixture contract', () => {
       'event',
       'factory',
       'interface',
+      'job',
       'listener',
       'middleware',
       'model',

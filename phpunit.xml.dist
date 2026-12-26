@@ -38,6 +38,9 @@
         <testsuite name="analyzer-events">
             <directory>packages/analyzers/events/tests</directory>
         </testsuite>
+        <testsuite name="analyzer-jobs">
+            <directory>packages/analyzers/jobs/tests</directory>
+        </testsuite>
         <testsuite name="analyzer-models">
             <directory>packages/analyzers/models/tests</directory>
         </testsuite>
@@ -57,6 +60,7 @@
             <directory>packages/analyzers/services/src</directory>
             <directory>packages/analyzers/repositories/src</directory>
             <directory>packages/analyzers/events/src</directory>
+            <directory>packages/analyzers/jobs/src</directory>
             <directory>packages/analyzers/models/src</directory>
             <directory>packages/exporters/json/src</directory>
         </include>

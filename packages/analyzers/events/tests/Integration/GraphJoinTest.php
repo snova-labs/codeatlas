@@ -83,9 +83,13 @@ describe('seven analyzers over one app', function (): void {
         expect($events)->toBeGreaterThan(0);
     });
 
-    it('leaves no dangling endpoint of any kind', function (): void {
-        // v0.4.0's headline claim. Every remaining analyzer adds detail
-        // to this graph; none of them should be needed to make it whole.
+    it('leaves job endpoints as the only synthesized ones', function (): void {
+        // This asserted no dangling endpoint at all until the demo app
+        // gained jobs, and passed only because it had none — the claim was
+        // never that strong. A job that dispatches an event puts a job::
+        // endpoint in this graph that only the job analyzer can resolve,
+        // exactly as event:: was unresolvable before this package existed.
+        // The eight-analyzer join in analyzer-jobs asserts the zero case.
         $graph = sevenAnalyzerGraph();
         $dangling = [];
 
@@ -97,7 +101,7 @@ describe('seven analyzers over one app', function (): void {
             }
         }
 
-        expect(array_keys($dangling))->toBe([]);
+        expect(array_keys($dangling))->toBe(['job::App\\Jobs\\SendOrderInvoice']);
     });
 
     it('joins the model that dispatches to the listener that handles it', function (): void {
@@ -148,7 +152,12 @@ describe('seven analyzers over one app', function (): void {
         }
 
         expect($graph->hasNode($confirmed))->toBeTrue();
-        expect($sources)->toBe(['service::App\\Services\\OrderService']);
+        // Two dispatchers, both found by this analyzer: an event() call in
+        // a service, and another inside a queued job's handle().
+        expect($sources)->toBe([
+            'service::App\\Services\\OrderService',
+            'job::App\\Jobs\\SendOrderInvoice',
+        ]);
     });
 
     it('emits one node per ID across all seven analyzers', function (): void {

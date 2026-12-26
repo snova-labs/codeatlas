@@ -7,6 +7,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Job analyzer (Sprint 7.4)
+
+- **`codeatlas/analyzer-jobs`** — the eighth analyzer. `job::` endpoints
+  had been emitted by the event analyzer since v0.4.0, where a job
+  dispatches an event; they now carry their own queue configuration,
+  retry policy, uniqueness contract, chains and dispatch sites
+- **Eight dispatch forms read**, and the style is kept because it decides
+  whether the job queues at all: `dispatch()`, `Job::dispatch`,
+  `dispatchIf`/`dispatchUnless`, `Bus::dispatch`, an injected dispatcher,
+  `dispatchSync`/`dispatch_sync`/`dispatchNow` and
+  `dispatchAfterResponse`. A `ShouldQueue` job reached only by the last
+  three never reaches a queue — invisible from the class, and tagged
+  `not-actually-queued`
+- **Chains and batches**, with a chain's order kept as written: its second
+  job runs only if the first succeeded, so the order becomes job → job
+  edges labelled `then`. A batch's order carries no meaning and produces
+  none. `Bus::chain([...])` is not a dispatch call, so the class that
+  declares one also gets an edge to the chain's head; without it a chain
+  floats in the graph with nothing pointing into it
+- **A `delay()` chained onto a dispatch** is recorded per call site
+- **The two uniqueness contracts are kept apart.** `ShouldBeUnique` holds
+  its lock until the job finishes; `ShouldBeUniqueUntilProcessing`
+  releases it when the job starts — the difference between a crashed
+  worker blocking the job forever and not. The suffix test for the first
+  also matches the second, so the order of checking is what preserves it
+- **`PropertyReader::int()` and `::ints()` in `codeatlas/core`**, promoted
+  on the second need rather than the first: queued listeners carry the
+  same `$tries` and `$backoff`. `string()` returns `"3"` for both a
+  literal `3` and the string `"3"`, which would put the wrong type in the
+  JSON contract
+- **A typed job view in the inspector**, and the demo fixture regenerated
+  from all eight analyzers — 23 nodes, 35 edges, no dangling endpoint
+- **The `### Jobs Result` schema section rewritten** to match what the
+  analyzer emits; it predated the analyzer and described fields it does
+  not produce. Two tests hold it there: the emitted metadata keys must be
+  exactly the documented ones, and every dispatch style must have a row
+  in the styles table
+
+### Fixed
+
+- **A chained job was reported as never dispatched** while an edge in the
+  same graph queued it. The tag counted dispatch call sites, and a chained
+  job has none — the chain is what queues it. Fixing that exposed a worse
+  reading underneath: with no call sites, the "every dispatch runs inline"
+  test is vacuously true, so every chain-only job was then tagged
+  _not actually queued_, claiming the opposite of the truth
+- **Class names in the jobs extractors resolved twice.** `Name::toString()`
+  drops a leading backslash, so an inline `\App\Jobs\X` in a listener
+  became `job::App\Listeners\App\Jobs\X`, a node ID nothing can match.
+  All three extractors now go through `TypeRenderer::resolve`, as every
+  other analyzer already did
+
 ### Changed — Formatting gate (Sprint 7.3)
 
 - **Prettier now runs on TypeScript, and a PR cannot land unformatted.**

@@ -8,6 +8,7 @@ import { Row } from './primitives';
 import { ControllerView } from './views/ControllerView';
 import { MiddlewareView } from './views/MiddlewareView';
 import { EventView } from './views/EventView';
+import { JobView } from './views/JobView';
 import { ListenerView } from './views/ListenerView';
 import { ModelView } from './views/ModelView';
 import { RepositoryView } from './views/RepositoryView';
@@ -17,6 +18,7 @@ import {
   isControllerMetadata,
   isMiddlewareMetadata,
   isEventMetadata,
+  isJobMetadata,
   isListenerMetadata,
   isModelMetadata,
   isRepositoryMetadata,
@@ -76,6 +78,11 @@ function TypedView({ node }: { node: AnalysisNode }): React.JSX.Element {
     case 'listener':
       if (isListenerMetadata(meta)) {
         return <ListenerView meta={meta} />;
+      }
+      break;
+    case 'job':
+      if (isJobMetadata(meta)) {
+        return <JobView meta={meta} />;
       }
       break;
     default:

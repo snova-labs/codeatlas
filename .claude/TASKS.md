@@ -582,3 +582,71 @@ checking the remaining declared standards against what actually executes.
   misreports what ran. Either rename the job or test both, as the PHP job
   already does with 8.3/8.4 — a decision worth making deliberately rather
   than as a side effect of a formatting PR.
+
+---
+
+## Sprint 7.4 — Job Analyzer (done)
+
+`codeatlas/analyzer-jobs`, the eighth analyzer. 93 tests in the package,
+**752 across the repo**, 174 frontend. Registered in all five gates before
+the first test was written.
+
+**Design decisions**
+
+- **Dispatch style is kept, not flattened.** `dispatchSync` and
+  `dispatchAfterResponse` run the job in the same process, so a
+  `ShouldQueue` job reached only those ways never reaches a queue. That is
+  invisible from the class and is the kind of thing a map should show.
+- **`DispatchStyle` stayed in the package rather than going to core.** It
+  is Laravel-flavoured, and rule 6 forbids framework-specific code in
+  `core`. The events package has an enum of the same name whose values
+  genuinely differ — jobs has `chain`, `batch`, `sync`, `after_response`.
+  Shared _shape_ is not shared _meaning_.
+- **`PropertyReader::int()`/`ints()` did go to core**, on the second need:
+  queued listeners carry the same `$tries`/`$backoff`. The rule this
+  session has been following is promote on the second need, not the first.
+- **One `queues` edge per dispatching class, not per call site.**
+  `Edge::make` derives identity from source + target + type, so two edges
+  between the same pair collapse and silently lose a label.
+- **A chain gets an edge from its declaring class to its head job.**
+  `Bus::chain([...])` is not a dispatch call, so without it the chain is an
+  island. Only the head: the rest are reached through it.
+
+**Bugs this sprint found**
+
+- **A chained job tagged `never-dispatched`** while the graph showed it
+  being queued — found by reading the regenerated fixture, not by a test.
+  Fixing it exposed a vacuous truth underneath: with no call sites, "every
+  dispatch runs inline" is trivially satisfied, so chain-only jobs were
+  then tagged `not-actually-queued`, the exact opposite of the truth. Same
+  shape as the v0.4.0 event bug where `$dispatchesEvents` fired an event no
+  call site mentioned. **Any tag that counts call sites will keep getting
+  this wrong for whatever Laravel dispatches on the code's behalf.**
+- **Double resolution** in all three extractors: `Name::toString()` drops a
+  leading backslash, so an inline `\App\Jobs\X` became
+  `job::App\Listeners\App\Jobs\X`. Every other analyzer already used
+  `TypeRenderer::resolve`; these did not.
+- **`isDelayed()` would have always returned `false`.** It was written to
+  walk up via `getAttribute('parent')`, and this parser sets no parent
+  attribute — so it would have compiled, run, and reported every dispatch
+  as undelayed. Verified empirically before rewriting it to descend the
+  `->var` receiver chain. Another "declared and inert".
+- **Two of my own tests were wrong rather than the code**: a
+  `dispatched_by` order assertion that predated the traversal order, and a
+  mutation check that targeted the wrong section of `JSON_SCHEMA.md` and so
+  proved nothing. A third conformance test passed until it was scoped to
+  the styles table, because a style named in passing prose counted as
+  documented.
+
+**Carried forward**
+
+- The events package's join test asserted _no_ dangling endpoint at all.
+  That passed only because the demo app had no jobs; it now states what is
+  true — `job::` is the one synthesized kind under seven analyzers — and
+  the eight-analyzer join asserts the zero case. **A "nothing is
+  synthesized" claim is only as strong as the fixture behind it.**
+- `composer fixture:ui` will not run as root (Composer refuses to load
+  plugins). `php scripts/generate-ui-fixture.php` works. Harmless in CI,
+  but worth knowing in a container.
+- The graph still opens with large empty vertical margins; force-directed
+  layout remains scheduled for v0.7 as an alternative view.

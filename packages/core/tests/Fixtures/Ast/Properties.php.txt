@@ -42,6 +42,18 @@ class Order extends Model
 
     protected $notAnArray = 'scalar';
 
+    public $tries = 3;
+
+    public $backoff = [10, 30, 60];
+
+    public $singleBackoff = 15;
+
+    public $mixedBackoff = [10, 'soon', 60];
+
+    public $computedTries = 2 + 1;
+
+    public $stringyTries = '3';
+
     public const SECRET = 'secret_column';
 
     protected function casts(): array

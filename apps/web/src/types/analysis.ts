@@ -327,6 +327,68 @@ export interface ListenerMetadata {
   methods: string[];
 }
 
+/** How a job was dispatched. Decides whether it reaches a queue at all. */
+export type JobDispatchStyle =
+  'helper' | 'static' | 'facade' | 'instance' | 'chain' | 'batch' | 'sync' | 'after_response';
+
+/** Which uniqueness contract a job implements, if any. */
+export type JobUniqueness = 'unique' | 'until_processing';
+
+export interface JobDispatchSite {
+  class: string;
+  method: string | null;
+  origin: string;
+  style: JobDispatchStyle;
+  delayed: boolean;
+  line: number;
+}
+
+export interface JobChain {
+  jobs: string[];
+  origin: string;
+  line: number;
+}
+
+export interface JobMetadata {
+  fqcn: string;
+  name: string;
+  namespace: string | null;
+  queue: string | null;
+  connection: string | null;
+  tries: number | null;
+  timeout: number | null;
+  backoff: number[];
+  unique: boolean;
+  uniqueness: JobUniqueness | null;
+  batch: boolean;
+  queued: boolean;
+  abstract: boolean;
+  chain: string[];
+  chains: JobChain[];
+  middleware: string[];
+  methods: string[];
+  dispatched_by: string[];
+  dispatch_sites: JobDispatchSite[];
+  referenced_only: boolean;
+}
+
+/** Does this dispatch style put the job on a queue? */
+export function isQueueingStyle(style: JobDispatchStyle): boolean {
+  return style !== 'sync' && style !== 'after_response';
+}
+
+export function isJobMetadata(
+  m: Record<string, unknown>,
+): m is Record<string, unknown> & JobMetadata {
+  return (
+    typeof m['fqcn'] === 'string' &&
+    typeof m['queued'] === 'boolean' &&
+    Array.isArray(m['backoff']) &&
+    Array.isArray(m['chain']) &&
+    Array.isArray(m['dispatch_sites'])
+  );
+}
+
 export function isEventMetadata(
   m: Record<string, unknown>,
 ): m is Record<string, unknown> & EventMetadata {

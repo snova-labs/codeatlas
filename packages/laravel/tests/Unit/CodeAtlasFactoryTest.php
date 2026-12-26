@@ -16,7 +16,7 @@ describe('CodeAtlasFactory', function (): void {
 
         expect($container->has(ParserInterface::class))->toBeTrue();
         expect($container->has(ScannerInterface::class))->toBeTrue();
-        expect($container->tagged(PluginLoader::TAG_ANALYZER))->toHaveCount(7);
+        expect($container->tagged(PluginLoader::TAG_ANALYZER))->toHaveCount(8);
         expect($container->tagged(PluginLoader::TAG_EXPORTER))->toHaveCount(1);
     });
 
@@ -30,7 +30,7 @@ describe('CodeAtlasFactory', function (): void {
 
         sort($names);
 
-        expect($names)->toBe(['controllers', 'events', 'middleware', 'models', 'repositories', 'routes', 'services']);
+        expect($names)->toBe(['controllers', 'events', 'jobs', 'middleware', 'models', 'repositories', 'routes', 'services']);
     });
 
     it('registers the parser as a singleton', function (): void {

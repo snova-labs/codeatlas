@@ -163,3 +163,73 @@ describe('mapFromMethod', function (): void {
         expect($reader->mapFromMethod($class, 'nothingHere'))->toBeNull();
     });
 });
+
+describe('int', function (): void {
+    it('reads a whole-number default as an int', function (): void {
+        [$reader, $class] = reader();
+
+        expect($reader->int($class, 'tries'))->toBe(3);
+        expect($reader->int($class, 'perPage'))->toBe(25);
+    });
+
+    it('keeps a literal int apart from a string that looks like one', function (): void {
+        // string() hands back "3" for both, which would put the wrong type
+        // in the JSON contract.
+        [$reader, $class] = reader();
+
+        expect($reader->int($class, 'stringyTries'))->toBeNull();
+        expect($reader->string($class, 'stringyTries'))->toBe('3');
+    });
+
+    it('leaves a computed default alone rather than half-interpreting it', function (): void {
+        [$reader, $class] = reader();
+
+        expect($reader->int($class, 'computedTries'))->toBeNull();
+    });
+
+    it('returns null for an absent property', function (): void {
+        [$reader, $class] = reader();
+
+        expect($reader->int($class, 'neverDeclared'))->toBeNull();
+    });
+
+    it('returns null for a property that is not a number', function (): void {
+        [$reader, $class] = reader();
+
+        expect($reader->int($class, 'table'))->toBeNull();
+    });
+});
+
+describe('ints', function (): void {
+    it('reads a list of whole numbers', function (): void {
+        [$reader, $class] = reader();
+
+        expect($reader->ints($class, 'backoff'))->toBe([10, 30, 60]);
+    });
+
+    it('reads a bare number as a single-element list', function (): void {
+        // Laravel accepts $backoff = 10 and $backoff = [10] alike.
+        [$reader, $class] = reader();
+
+        expect($reader->ints($class, 'singleBackoff'))->toBe([15]);
+    });
+
+    it('skips entries that are not numbers rather than guessing', function (): void {
+        [$reader, $class] = reader();
+
+        expect($reader->ints($class, 'mixedBackoff'))->toBe([10, 60]);
+    });
+
+    it('distinguishes an absent property from a declared empty list', function (): void {
+        [$reader, $class] = reader();
+
+        expect($reader->ints($class, 'neverDeclared'))->toBeNull();
+        expect($reader->ints($class, 'guarded'))->toBe([]);
+    });
+
+    it('returns an empty list for a non-array, non-numeric default', function (): void {
+        [$reader, $class] = reader();
+
+        expect($reader->ints($class, 'table'))->toBe([]);
+    });
+});

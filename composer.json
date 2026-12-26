@@ -44,6 +44,7 @@
     "codeatlas/analyzer-services": "@dev",
     "codeatlas/analyzer-repositories": "@dev",
     "codeatlas/analyzer-events": "@dev",
+    "codeatlas/analyzer-jobs": "@dev",
     "codeatlas/analyzer-models": "@dev",
     "codeatlas/exporter-json": "@dev",
     "laravel/pint": "^1.18",
@@ -65,6 +66,7 @@
       "CodeAtlas\\Analyzers\\Services\\Tests\\": "packages/analyzers/services/tests/",
       "CodeAtlas\\Analyzers\\Repositories\\Tests\\": "packages/analyzers/repositories/tests/",
       "CodeAtlas\\Analyzers\\Events\\Tests\\": "packages/analyzers/events/tests/",
+      "CodeAtlas\\Analyzers\\Jobs\\Tests\\": "packages/analyzers/jobs/tests/",
       "CodeAtlas\\Analyzers\\Models\\Tests\\": "packages/analyzers/models/tests/",
       "CodeAtlas\\Exporters\\Json\\Tests\\": "packages/exporters/json/tests/"
     },
@@ -139,6 +141,13 @@
     {
       "type": "path",
       "url": "packages/analyzers/events",
+      "options": {
+        "symlink": true
+      }
+    },
+    {
+      "type": "path",
+      "url": "packages/analyzers/jobs",
       "options": {
         "symlink": true
       }
