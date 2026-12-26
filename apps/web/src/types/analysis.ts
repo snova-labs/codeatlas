@@ -81,7 +81,9 @@ export interface RouteMetadata {
   line: number | null;
 }
 
-export function isRouteMetadata(m: Record<string, unknown>): m is Record<string, unknown> & RouteMetadata {
+export function isRouteMetadata(
+  m: Record<string, unknown>,
+): m is Record<string, unknown> & RouteMetadata {
   return typeof m['uri'] === 'string' && Array.isArray(m['methods']);
 }
 
@@ -129,7 +131,9 @@ export interface ControllerMetadata {
 export function isControllerMetadata(
   m: Record<string, unknown>,
 ): m is Record<string, unknown> & ControllerMetadata {
-  return typeof m['fqcn'] === 'string' && Array.isArray(m['methods']) && Array.isArray(m['dependencies']);
+  return (
+    typeof m['fqcn'] === 'string' && Array.isArray(m['methods']) && Array.isArray(m['dependencies'])
+  );
 }
 
 /** Middleware analyzer node metadata (JSON_SCHEMA.md middleware result). */

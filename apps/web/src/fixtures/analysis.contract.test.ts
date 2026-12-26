@@ -41,7 +41,10 @@ describe('demo fixture contract', () => {
       true,
     );
     expect(
-      hop('controller::App\\Http\\Controllers\\OrderController', 'service::App\\Services\\OrderService'),
+      hop(
+        'controller::App\\Http\\Controllers\\OrderController',
+        'service::App\\Services\\OrderService',
+      ),
     ).toBe(true);
     expect(
       hop('service::App\\Services\\OrderService', 'repository::App\\Repositories\\OrderRepository'),
@@ -128,9 +131,7 @@ describe('demo fixture contract', () => {
     // checked, so a dangling source cannot hide behind a sound target.
     const ids = new Set(doc.graph.nodes.map((n) => n.id));
     const unresolved = new Set(
-      doc.graph.edges
-        .flatMap((e) => [e.source, e.target])
-        .filter((endpoint) => !ids.has(endpoint)),
+      doc.graph.edges.flatMap((e) => [e.source, e.target]).filter((endpoint) => !ids.has(endpoint)),
     );
 
     expect([...unresolved].sort()).toEqual([]);
@@ -147,7 +148,12 @@ describe('demo fixture contract', () => {
     expect(into.filter((e) => e.type === 'dispatches').map((e) => e.source)).toEqual([
       'model::App\\Models\\Order',
     ]);
-    expect(into.filter((e) => e.type === 'listens_to').map((e) => e.source).sort()).toEqual([
+    expect(
+      into
+        .filter((e) => e.type === 'listens_to')
+        .map((e) => e.source)
+        .sort(),
+    ).toEqual([
       'listener::App\\Listeners\\SendOrderReceipt',
       'listener::App\\Listeners\\UpdateOrderStatistics',
     ]);

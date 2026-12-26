@@ -69,7 +69,10 @@ export function dependencyChain(
   const nodeIds = new Set<string>([rootId]);
   const edgeIds = new Set<string>();
 
-  const walk = (adjacency: Map<string, AnalysisEdge[]>, nextOf: (e: AnalysisEdge) => string): void => {
+  const walk = (
+    adjacency: Map<string, AnalysisEdge[]>,
+    nextOf: (e: AnalysisEdge) => string,
+  ): void => {
     const seen = new Set<string>([rootId]);
     const queue: string[] = [rootId];
 

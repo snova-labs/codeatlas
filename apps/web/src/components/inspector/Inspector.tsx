@@ -108,7 +108,9 @@ export function Inspector(): React.JSX.Element {
       return null;
     }
 
-    return document.graph.nodes.find((n) => n.id === selectedNodeId) ?? synthesizeNode(selectedNodeId);
+    return (
+      document.graph.nodes.find((n) => n.id === selectedNodeId) ?? synthesizeNode(selectedNodeId)
+    );
   }, [document, selectedNodeId]);
 
   const connections = useMemo(() => {

@@ -76,7 +76,11 @@ export function boundsOf(
  * becomes "centre the bounding box and clip both ends", which can leave
  * the very node the user selected off-screen.
  */
-export function fitZoom(bounds: Bounds | null, pane: Size, padding: number = DEFAULTS.padding): number {
+export function fitZoom(
+  bounds: Bounds | null,
+  pane: Size,
+  padding: number = DEFAULTS.padding,
+): number {
   if (bounds === null || pane.width <= 0 || pane.height <= 0) {
     return 1;
   }
@@ -84,7 +88,10 @@ export function fitZoom(bounds: Bounds | null, pane: Size, padding: number = DEF
   const width = Math.max(1, bounds.maxX - bounds.minX);
   const height = Math.max(1, bounds.maxY - bounds.minY);
 
-  return Math.min((pane.width * (1 - padding * 2)) / width, (pane.height * (1 - padding * 2)) / height);
+  return Math.min(
+    (pane.width * (1 - padding * 2)) / width,
+    (pane.height * (1 - padding * 2)) / height,
+  );
 }
 
 /**
