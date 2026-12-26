@@ -1,14 +1,16 @@
+import { layerSizes, layeredPlacement } from './layered-layout';
 import type { AnalysisEdge, AnalysisNode, NodeType } from '../types/analysis';
 import type { AtlasFlowNode } from '../components/graph/nodes/AtlasNode';
 import type { DependencyChain } from './dependency-chain';
 import type { Edge as FlowEdge } from '@xyflow/react';
 
-const COLUMN_ORDER: NodeType[] = [
-  'route', 'middleware_group', 'middleware', 'controller', 'service', 'repository', 'model',
-  'interface', 'trait',
-];
-const COLUMN_WIDTH = 340;
-const ROW_HEIGHT = 96;
+/**
+ * Column pitch and row pitch. Both are node size plus a gutter: the gutter
+ * between columns carries the edge labels ("2 relationships"), the one
+ * between rows keeps parallel edges apart.
+ */
+const COLUMN_WIDTH = 320;
+const ROW_HEIGHT = 92;
 
 /**
  * Explicit node dimensions.
@@ -20,8 +22,8 @@ const ROW_HEIGHT = 96;
  * rather than as a map. Declaring the size also makes the layout
  * deterministic instead of content-dependent.
  */
-const NODE_WIDTH = 240;
-const NODE_HEIGHT = 56;
+export const NODE_WIDTH = 240;
+export const NODE_HEIGHT = 56;
 
 const KNOWN_TYPES = new Set<string>([
   'route', 'controller', 'controller_method', 'interface', 'trait', 'middleware', 'middleware_group',
@@ -66,12 +68,16 @@ export function synthesizeNode(id: string): AnalysisNode | null {
 }
 
 /**
- * Deterministic columnar layout: node types flow left→right in pipeline
- * order (routes → middleware → controllers → …), instances stack top→down.
- * Edge endpoints without a real node get a synthesized placeholder so
- * relationships render even before their analyzers exist. Deliberately
- * simple for the MVP; force-directed layout arrives with the full
- * dependency graph in v0.7.
+ * Lay the graph out left→right by dependency depth.
+ *
+ * Columns come from the graph's own structure (see layered-layout.ts), not
+ * from a fixed list of node types, so the canvas reflects the code being
+ * mapped rather than the number of analyzers installed. Layers are centred
+ * against one another vertically, which keeps the trunk of the graph on one
+ * line instead of hanging every layer from the top edge.
+ *
+ * Edge endpoints without a real node still get a synthesized placeholder,
+ * so relationships render before their analyzer exists.
  */
 export function layoutGraph(
   nodes: AnalysisNode[],
@@ -92,18 +98,23 @@ export function layoutGraph(
     }
   }
 
-  const rows = new Map<number, number>();
+  const placement = layeredPlacement(allNodes, edges);
+  const sizes = layerSizes(placement);
+  const tallest = Math.max(1, ...sizes.values());
 
   const flowNodes: AtlasFlowNode[] = allNodes.map((node) => {
-    const orderIndex = COLUMN_ORDER.indexOf(node.type);
-    const column = orderIndex === -1 ? COLUMN_ORDER.length : orderIndex;
-    const row = rows.get(column) ?? 0;
-    rows.set(column, row + 1);
+    const { layer, order } = placement.get(node.id) ?? { layer: 0, order: 0 };
+    const inLayer = sizes.get(layer) ?? 1;
+
+    // Centre each layer against the tallest one, so a layer holding a single
+    // controller lines up with the middle of the five models it reaches
+    // rather than with their first row.
+    const offset = (tallest - inLayer) / 2;
 
     return {
       id: node.id,
       type: 'atlas',
-      position: { x: column * COLUMN_WIDTH, y: row * ROW_HEIGHT },
+      position: { x: layer * COLUMN_WIDTH, y: Math.round((order + offset) * ROW_HEIGHT) },
       width: NODE_WIDTH,
       height: NODE_HEIGHT,
       data: { analysis: node },

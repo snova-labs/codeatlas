@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — Graph layout (Sprint 7.1)
+
+- **The graph is laid out by its own structure, not by node type.** Columns
+  came from a fixed list of node types, so the canvas was a function of how
+  many analyzers existed rather than of the code being mapped: every
+  analyzer added a column and the graph grew wider and shorter with each
+  release. It now uses layered (Sugiyama-style) placement — cycles broken,
+  layers by longest path, barycentre ordering within each layer — so
+  siblings stack vertically and a new analyzer adds a column only when it
+  genuinely deepens the architecture. The demo graph went from nine columns
+  to seven
+- **The app no longer zooms out below a readable size.** Fitting the whole
+  graph sounds right and reads badly: the demo graph is 2160px of layout in
+  a ~1040px pane, so fit-to-view landed at 0.42 zoom and rendered 14px
+  labels at six pixels. The opening view is clamped at 0.75 and allowed to
+  overflow. The Controls' fit button still frames everything on demand
+- **An overflowing graph opens on its leading edge** — the routes — rather
+  than centred with the entry points clipped off the left
+- **Selecting a node can no longer scroll it off-screen.** Framing a chain
+  too wide to fit centred its bounding box and clipped both ends; a
+  selection at either end could land outside the canvas, measured at 290px
+  past the left edge. Chains that cannot be framed legibly now centre the
+  selected node instead
+
+### Fixed
+
+- The opening viewport was recomputed on every selection, because chain
+  highlighting rebuilds each node object. Selecting a node snapped the view
+  straight back to the opening position
+
 ### Added — Model analyzer (Sprint 7.0)
 
 - **`codeatlas/analyzer-models`**: Eloquent models become real nodes. The
