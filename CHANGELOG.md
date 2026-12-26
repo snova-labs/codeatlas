@@ -7,7 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet — next up: v0.4.0 (model + event analyzers)._
+### Added — Model analyzer (Sprint 7.0)
+
+- **`codeatlas/analyzer-models`**: Eloquent models become real nodes. The
+  `model::{fqcn}` endpoints that controllers, services and repositories have
+  emitted since v0.2.0 were placeholders the UI synthesized from the edge
+  alone; they now carry the table, relationships, scopes, casts, mass-assignment
+  rules, dispatched events, observers and factory of the model they name
+- **Relationships between models**, as `has_relationship` edges — one per
+  related model, carrying every relationship that reaches it, because edge
+  identity is source + target + type and two edges would collapse into one
+- **`table_source`**: whether a model's table was read from `$table` or derived
+  from the class name. CodeAtlas cannot call Laravel's inflector without
+  executing the application, so the convention is reproduced here and every
+  derived name is reported as a derivation
+- **Casts from both forms**: the `$casts` property and Laravel 11's `casts()`
+  method, which a property-only reader would miss entirely
+- **Observers from all three sources**: the `#[ObservedBy]` attribute, an
+  `$observers` property, and `Model::observe()` in a service provider — which
+  lives in a different file from the model it watches
+- **`CodeAtlas\Core\Ast\PropertyReader`**: reads declared property values from
+  a class. Generic AST capability in core; the Laravel property names stay in
+  the analyzer
+- **Model inspector view** in the UI, with derived tables and polymorphic
+  targets marked as such, and unguarded mass assignment called out
+
+### Changed
+
+- The UI demo fixture is generated from `fixtures/demo-app`, an application of
+  its own, rather than from the repository analyzer's test fixture
+
+### Fixed
+
+- The minimap drew no nodes. React Flow sizes minimap rects from each node's
+  declared or measured size, and `AtlasNode` sizes itself from its content; the
+  layout now declares node dimensions
 
 ## [0.3.0] — 2026-12-25 — "Depth"
 
