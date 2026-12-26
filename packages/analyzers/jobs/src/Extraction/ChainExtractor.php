@@ -185,7 +185,11 @@ final class ChainExtractor
      * either. An entry that is neither is skipped rather than guessed at,
      * so a partially dynamic chain yields the part that is static.
      *
-     * @param array<int, Arg|\PhpParser\Node\VariadicPlaceholder> $args
+     * Keyed arbitrarily rather than by position: a named argument gives
+     * getArgs() a string key, and this only iterates — foreach keeps
+     * insertion order whatever the keys are.
+     *
+     * @param array<Arg|\PhpParser\Node\VariadicPlaceholder> $args
      *
      * @return list<string>
      */
