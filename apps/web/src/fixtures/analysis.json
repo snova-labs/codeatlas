@@ -2,8 +2,8 @@
   "$schema": "https://codeatlas.dev/schema/v1/analysis.json",
   "version": "1.0.0",
   "project": {
-    "name": "demo/app-repositories",
-    "path": "/demo/app-repositories",
+    "name": "demo/atlas-demo",
+    "path": "/demo/atlas-demo",
     "framework": "laravel",
     "framework_version": "^11.0",
     "php_version": null
@@ -11,7 +11,7 @@
   "analysis": {
     "timestamp": "2026-01-01T00:00:00+00:00",
     "duration_ms": 0,
-    "analyzers": ["routes", "middleware", "controllers", "services", "repositories"]
+    "analyzers": ["routes", "middleware", "controllers", "services", "repositories", "models"]
   },
   "graph": {
     "nodes": [
@@ -22,15 +22,15 @@
         "group": null,
         "file": {
           "path": "routes/web.php",
-          "absolute_path": "/demo/app-repositories/routes/web.php",
+          "absolute_path": "/demo/atlas-demo/routes/web.php",
           "type": "route",
-          "line_start": 8,
+          "line_start": 9,
           "line_end": null
         },
         "metadata": {
           "uri": "/orders",
           "methods": ["GET"],
-          "name": null,
+          "name": "orders.index",
           "controller": "App\\Http\\Controllers\\OrderController",
           "action": "index",
           "is_closure": false,
@@ -39,9 +39,37 @@
           "domain": null,
           "where": [],
           "parameters": [],
-          "line": 8
+          "line": 9
         },
-        "tags": ["has-middleware"]
+        "tags": ["has-middleware", "named"]
+      },
+      {
+        "id": "route::post::/orders",
+        "type": "route",
+        "label": "POST /orders",
+        "group": null,
+        "file": {
+          "path": "routes/web.php",
+          "absolute_path": "/demo/atlas-demo/routes/web.php",
+          "type": "route",
+          "line_start": 10,
+          "line_end": null
+        },
+        "metadata": {
+          "uri": "/orders",
+          "methods": ["POST"],
+          "name": "orders.store",
+          "controller": "App\\Http\\Controllers\\OrderController",
+          "action": "store",
+          "is_closure": false,
+          "middleware": ["auth"],
+          "prefix": null,
+          "domain": null,
+          "where": [],
+          "parameters": [],
+          "line": 10
+        },
+        "tags": ["has-middleware", "named"]
       },
       {
         "id": "middleware::auth",
@@ -50,9 +78,9 @@
         "group": null,
         "file": {
           "path": "app/Http/Middleware/Authenticate.php",
-          "absolute_path": "/demo/app-repositories/app/Http/Middleware/Authenticate.php",
+          "absolute_path": "/demo/atlas-demo/app/Http/Middleware/Authenticate.php",
           "type": "middleware",
-          "line_start": 9,
+          "line_start": 10,
           "line_end": null
         },
         "metadata": {
@@ -72,9 +100,9 @@
         "group": "App\\Http\\Controllers",
         "file": {
           "path": "app/Http/Controllers/OrderController.php",
-          "absolute_path": "/demo/app-repositories/app/Http/Controllers/OrderController.php",
+          "absolute_path": "/demo/atlas-demo/app/Http/Controllers/OrderController.php",
           "type": "controller",
-          "line_start": 9,
+          "line_start": 10,
           "line_end": null
         },
         "metadata": {
@@ -88,11 +116,34 @@
             {
               "name": "index",
               "visibility": "public",
-              "parameters": [],
+              "parameters": [
+                {
+                  "name": "request",
+                  "type": "Illuminate\\Http\\Request",
+                  "nullable": false,
+                  "default": null
+                }
+              ],
               "return_type": null,
               "attributes": [],
-              "line_start": 13,
-              "line_end": 16
+              "line_start": 14,
+              "line_end": 17
+            },
+            {
+              "name": "store",
+              "visibility": "public",
+              "parameters": [
+                {
+                  "name": "request",
+                  "type": "Illuminate\\Http\\Request",
+                  "nullable": false,
+                  "default": null
+                }
+              ],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 19,
+              "line_end": 22
             }
           ],
           "dependencies": [
@@ -114,9 +165,9 @@
         "group": "App\\Services",
         "file": {
           "path": "app/Services/OrderService.php",
-          "absolute_path": "/demo/app-repositories/app/Services/OrderService.php",
+          "absolute_path": "/demo/atlas-demo/app/Services/OrderService.php",
           "type": "service",
-          "line_start": 9,
+          "line_start": 10,
           "line_end": null
         },
         "metadata": {
@@ -134,15 +185,40 @@
               "parameters": [],
               "return_type": "array",
               "attributes": [],
-              "line_start": 13,
-              "line_end": 16,
-              "calls": ["App\\Repositories\\OrderRepository::recent"]
+              "line_start": 20,
+              "line_end": 23,
+              "calls": ["App\\Repositories\\OrderRepository::latest"]
+            },
+            {
+              "name": "place",
+              "visibility": "public",
+              "parameters": [
+                {
+                  "name": "attributes",
+                  "type": "array",
+                  "nullable": false,
+                  "default": null
+                }
+              ],
+              "return_type": "mixed",
+              "attributes": [],
+              "line_start": 28,
+              "line_end": 33,
+              "calls": [
+                "App\\Repositories\\CustomerRepository::touch",
+                "App\\Repositories\\OrderRepository::create"
+              ]
             }
           ],
           "dependencies": [
             {
               "fqcn": "App\\Repositories\\OrderRepository",
               "parameter": "orders",
+              "type": "constructor"
+            },
+            {
+              "fqcn": "App\\Repositories\\CustomerRepository",
+              "parameter": "customers",
               "type": "constructor"
             }
           ],
@@ -151,132 +227,63 @@
         "tags": ["has-dependencies"]
       },
       {
-        "id": "repository::App\\Repositories\\InvoiceRepository",
-        "type": "repository",
-        "label": "InvoiceRepository",
-        "group": "App\\Repositories",
-        "file": {
-          "path": "app/Repositories/InvoiceRepository.php",
-          "absolute_path": "/demo/app-repositories/app/Repositories/InvoiceRepository.php",
-          "type": "repository",
-          "line_start": 13,
-          "line_end": null
-        },
-        "metadata": {
-          "fqcn": "App\\Repositories\\InvoiceRepository",
-          "name": "InvoiceRepository",
-          "namespace": "App\\Repositories",
-          "parent": null,
-          "interface": null,
-          "model": "App\\Models\\Invoice",
-          "model_source": "static_call",
-          "interfaces": [],
-          "traits": [],
-          "query_methods": ["outstanding"],
-          "methods": [
-            {
-              "name": "outstanding",
-              "visibility": "public",
-              "parameters": [],
-              "return_type": "array",
-              "attributes": [],
-              "line_start": 15,
-              "line_end": 18,
-              "calls": ["App\\Models\\Invoice::query"],
-              "queries": ["query", "where", "get"]
-            }
-          ],
-          "dependencies": [],
-          "abstract": false
-        },
-        "tags": ["has-model", "model-inferred"]
-      },
-      {
         "id": "repository::App\\Repositories\\OrderRepository",
         "type": "repository",
         "label": "OrderRepository",
         "group": "App\\Repositories",
         "file": {
           "path": "app/Repositories/OrderRepository.php",
-          "absolute_path": "/demo/app-repositories/app/Repositories/OrderRepository.php",
+          "absolute_path": "/demo/atlas-demo/app/Repositories/OrderRepository.php",
           "type": "repository",
-          "line_start": 15,
+          "line_start": 10,
           "line_end": null
         },
         "metadata": {
           "fqcn": "App\\Repositories\\OrderRepository",
           "name": "OrderRepository",
           "namespace": "App\\Repositories",
-          "parent": "App\\Repositories\\AbstractRepository",
+          "parent": null,
           "interface": "App\\Support\\Contracts\\OrderRepositoryInterface",
           "model": "App\\Models\\Order",
           "model_source": "constructor",
           "interfaces": ["App\\Support\\Contracts\\OrderRepositoryInterface"],
-          "traits": ["App\\Support\\Concerns\\Paginates"],
-          "query_methods": ["recent", "find"],
+          "traits": [],
+          "query_methods": ["latest", "create"],
           "methods": [
             {
-              "name": "recent",
+              "name": "latest",
               "visibility": "public",
               "parameters": [],
               "return_type": "array",
               "attributes": [],
-              "line_start": 29,
-              "line_end": 32,
+              "line_start": 17,
+              "line_end": 20,
               "calls": ["App\\Models\\Order::newQuery"],
-              "queries": ["newQuery", "where", "orderBy", "get"]
+              "queries": ["newQuery", "latest", "limit", "get", "all"]
             },
             {
-              "name": "find",
+              "name": "create",
               "visibility": "public",
               "parameters": [
                 {
-                  "name": "id",
-                  "type": "int",
+                  "name": "attributes",
+                  "type": "array",
                   "nullable": false,
                   "default": null
                 }
               ],
-              "return_type": null,
+              "return_type": "App\\Models\\Order",
               "attributes": [],
-              "line_start": 34,
-              "line_end": 37,
+              "line_start": 25,
+              "line_end": 28,
               "calls": ["App\\Models\\Order::newQuery"],
-              "queries": ["newQuery", "find"]
-            },
-            {
-              "name": "label",
-              "visibility": "public",
-              "parameters": [
-                {
-                  "name": "status",
-                  "type": "string",
-                  "nullable": false,
-                  "default": null
-                }
-              ],
-              "return_type": "string",
-              "attributes": [],
-              "line_start": 43,
-              "line_end": 46,
-              "calls": [],
-              "queries": []
+              "queries": ["newQuery", "create"]
             }
           ],
           "dependencies": [
             {
               "fqcn": "App\\Models\\Order",
               "parameter": "model",
-              "type": "constructor"
-            },
-            {
-              "fqcn": "Psr\\Log\\LoggerInterface",
-              "parameter": "logger",
-              "type": "constructor"
-            },
-            {
-              "fqcn": "App\\Repositories\\AuditRepository",
-              "parameter": "audits",
               "type": "constructor"
             }
           ],
@@ -297,27 +304,15 @@
         "tags": ["referenced"]
       },
       {
-        "id": "trait::App\\Support\\Concerns\\Paginates",
-        "type": "trait",
-        "label": "Paginates",
-        "group": "App\\Support\\Concerns",
-        "file": null,
-        "metadata": {
-          "fqcn": "App\\Support\\Concerns\\Paginates",
-          "referenced_only": true
-        },
-        "tags": ["referenced"]
-      },
-      {
         "id": "repository::App\\Repositories\\CustomerRepository",
         "type": "repository",
         "label": "CustomerRepository",
         "group": "App\\Repositories",
         "file": {
           "path": "app/Repositories/CustomerRepository.php",
-          "absolute_path": "/demo/app-repositories/app/Repositories/CustomerRepository.php",
+          "absolute_path": "/demo/atlas-demo/app/Repositories/CustomerRepository.php",
           "type": "repository",
-          "line_start": 12,
+          "line_start": 9,
           "line_end": null
         },
         "metadata": {
@@ -330,18 +325,25 @@
           "model_source": "property",
           "interfaces": [],
           "traits": [],
-          "query_methods": ["all"],
+          "query_methods": ["touch"],
           "methods": [
             {
-              "name": "all",
+              "name": "touch",
               "visibility": "public",
-              "parameters": [],
-              "return_type": "array",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "nullable": false,
+                  "default": null
+                }
+              ],
+              "return_type": "void",
               "attributes": [],
-              "line_start": 16,
-              "line_end": 19,
+              "line_start": 13,
+              "line_end": 16,
               "calls": ["App\\Models\\Customer::query"],
-              "queries": ["query", "get"]
+              "queries": ["query", "whereKey", "update"]
             }
           ],
           "dependencies": [],
@@ -350,175 +352,511 @@
         "tags": ["has-model"]
       },
       {
-        "id": "repository::App\\Repositories\\StatsRepository",
-        "type": "repository",
-        "label": "StatsRepository",
-        "group": "App\\Repositories",
+        "id": "model::App\\Models\\Order",
+        "type": "model",
+        "label": "Order",
+        "group": "App\\Models",
         "file": {
-          "path": "app/Repositories/StatsRepository.php",
-          "absolute_path": "/demo/app-repositories/app/Repositories/StatsRepository.php",
-          "type": "repository",
-          "line_start": 13,
-          "line_end": null
-        },
-        "metadata": {
-          "fqcn": "App\\Repositories\\StatsRepository",
-          "name": "StatsRepository",
-          "namespace": "App\\Repositories",
-          "parent": null,
-          "interface": null,
-          "model": null,
-          "model_source": null,
-          "interfaces": [],
-          "traits": [],
-          "query_methods": ["totals"],
-          "methods": [
-            {
-              "name": "totals",
-              "visibility": "public",
-              "parameters": [],
-              "return_type": "array",
-              "attributes": [],
-              "line_start": 15,
-              "line_end": 18,
-              "calls": ["Illuminate\\Support\\Facades\\DB::table"],
-              "queries": ["table", "selectRaw", "get"]
-            }
-          ],
-          "dependencies": [],
-          "abstract": false
-        },
-        "tags": []
-      },
-      {
-        "id": "repository::App\\Repositories\\MapperRepository",
-        "type": "repository",
-        "label": "MapperRepository",
-        "group": "App\\Repositories",
-        "file": {
-          "path": "app/Repositories/MapperRepository.php",
-          "absolute_path": "/demo/app-repositories/app/Repositories/MapperRepository.php",
-          "type": "repository",
+          "path": "app/Models/Order.php",
+          "absolute_path": "/demo/atlas-demo/app/Models/Order.php",
+          "type": "model",
           "line_start": 12,
           "line_end": null
         },
         "metadata": {
-          "fqcn": "App\\Repositories\\MapperRepository",
-          "name": "MapperRepository",
-          "namespace": "App\\Repositories",
-          "parent": null,
-          "interface": null,
-          "model": null,
-          "model_source": null,
+          "fqcn": "App\\Models\\Order",
+          "name": "Order",
+          "namespace": "App\\Models",
+          "table": "orders",
+          "table_source": "declared",
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\Order::customer",
+              "name": "customer",
+              "type": "belongsTo",
+              "related_model": "App\\Models\\Customer",
+              "foreign_key": "customer_id",
+              "local_key": "id",
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": false,
+              "polymorphic": false,
+              "line": 32
+            },
+            {
+              "id": "model_relationship::App\\Models\\Order::items",
+              "name": "items",
+              "type": "hasMany",
+              "related_model": "App\\Models\\OrderItem",
+              "foreign_key": "order_id",
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": true,
+              "polymorphic": false,
+              "line": 37
+            },
+            {
+              "id": "model_relationship::App\\Models\\Order::invoice",
+              "name": "invoice",
+              "type": "hasOne",
+              "related_model": "App\\Models\\Invoice",
+              "foreign_key": "order_id",
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": false,
+              "polymorphic": false,
+              "line": 42
+            },
+            {
+              "id": "model_relationship::App\\Models\\Order::tags",
+              "name": "tags",
+              "type": "belongsToMany",
+              "related_model": "App\\Models\\Tag",
+              "foreign_key": null,
+              "local_key": null,
+              "pivot_table": "order_tag",
+              "through_model": null,
+              "to_many": true,
+              "polymorphic": false,
+              "line": 47
+            }
+          ],
+          "scopes": ["open", "recent"],
+          "casts": {
+            "placed_at": "datetime",
+            "total": "decimal:2"
+          },
+          "fillable": ["customer_id", "reference", "status", "total"],
+          "guarded": null,
+          "hidden": ["internal_note"],
+          "appends": [],
+          "observers": [],
+          "events": {
+            "created": "App\\Events\\OrderPlaced"
+          },
+          "factory": "Database\\Factories\\OrderFactory",
+          "parent": "Illuminate\\Database\\Eloquent\\Model",
           "interfaces": [],
-          "traits": [],
-          "query_methods": [],
+          "traits": [
+            "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+            "Illuminate\\Database\\Eloquent\\SoftDeletes"
+          ],
           "methods": [
             {
-              "name": "toArray",
+              "name": "customer",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 32,
+              "line_end": 35
+            },
+            {
+              "name": "items",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 37,
+              "line_end": 40
+            },
+            {
+              "name": "invoice",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 42,
+              "line_end": 45
+            },
+            {
+              "name": "tags",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 47,
+              "line_end": 50
+            },
+            {
+              "name": "scopeOpen",
               "visibility": "public",
               "parameters": [
                 {
-                  "name": "row",
-                  "type": "object",
+                  "name": "query",
+                  "type": null,
                   "nullable": false,
                   "default": null
                 }
               ],
-              "return_type": "array",
+              "return_type": null,
               "attributes": [],
-              "line_start": 14,
-              "line_end": 17,
-              "calls": [],
-              "queries": []
+              "line_start": 52,
+              "line_end": 55
+            },
+            {
+              "name": "scopeRecent",
+              "visibility": "public",
+              "parameters": [
+                {
+                  "name": "query",
+                  "type": null,
+                  "nullable": false,
+                  "default": null
+                }
+              ],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 57,
+              "line_end": 60
             }
           ],
-          "dependencies": [],
           "abstract": false
         },
-        "tags": []
+        "tags": ["has-relationships"]
       },
       {
-        "id": "repository::App\\Repositories\\AuditRepository",
-        "type": "repository",
-        "label": "AuditRepository",
-        "group": "App\\Repositories",
+        "id": "trait::Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+        "type": "trait",
+        "label": "HasFactory",
+        "group": "Illuminate\\Database\\Eloquent\\Factories",
+        "file": null,
+        "metadata": {
+          "fqcn": "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+          "referenced_only": true
+        },
+        "tags": ["referenced"]
+      },
+      {
+        "id": "trait::Illuminate\\Database\\Eloquent\\SoftDeletes",
+        "type": "trait",
+        "label": "SoftDeletes",
+        "group": "Illuminate\\Database\\Eloquent",
+        "file": null,
+        "metadata": {
+          "fqcn": "Illuminate\\Database\\Eloquent\\SoftDeletes",
+          "referenced_only": true
+        },
+        "tags": ["referenced"]
+      },
+      {
+        "id": "factory::Database\\Factories\\OrderFactory",
+        "type": "factory",
+        "label": "OrderFactory",
+        "group": "Database\\Factories",
+        "file": null,
+        "metadata": {
+          "fqcn": "Database\\Factories\\OrderFactory",
+          "referenced_only": true
+        },
+        "tags": ["referenced"]
+      },
+      {
+        "id": "model::App\\Models\\OrderItem",
+        "type": "model",
+        "label": "OrderItem",
+        "group": "App\\Models",
         "file": {
-          "path": "app/Repositories/AuditRepository.php",
-          "absolute_path": "/demo/app-repositories/app/Repositories/AuditRepository.php",
-          "type": "repository",
-          "line_start": 13,
+          "path": "app/Models/OrderItem.php",
+          "absolute_path": "/demo/atlas-demo/app/Models/OrderItem.php",
+          "type": "model",
+          "line_start": 9,
           "line_end": null
         },
         "metadata": {
-          "fqcn": "App\\Repositories\\AuditRepository",
-          "name": "AuditRepository",
-          "namespace": "App\\Repositories",
-          "parent": null,
-          "interface": null,
-          "model": "App\\Models\\Audit",
-          "model_source": "return_type",
+          "fqcn": "App\\Models\\OrderItem",
+          "name": "OrderItem",
+          "namespace": "App\\Models",
+          "table": "order_items",
+          "table_source": "convention",
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\OrderItem::order",
+              "name": "order",
+              "type": "belongsTo",
+              "related_model": "App\\Models\\Order",
+              "foreign_key": "order_id",
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": false,
+              "polymorphic": false,
+              "line": 18
+            }
+          ],
+          "scopes": [],
+          "casts": {
+            "quantity": "integer",
+            "unit_price": "decimal:2"
+          },
+          "fillable": ["order_id", "sku", "quantity", "unit_price"],
+          "guarded": null,
+          "hidden": [],
+          "appends": [],
+          "observers": [],
+          "events": [],
+          "factory": null,
+          "parent": "Illuminate\\Database\\Eloquent\\Model",
           "interfaces": [],
           "traits": [],
-          "query_methods": [],
           "methods": [
             {
-              "name": "latest",
+              "name": "order",
               "visibility": "public",
               "parameters": [],
-              "return_type": "?App\\Models\\Audit",
+              "return_type": null,
+              "attributes": [],
+              "line_start": 18,
+              "line_end": 21
+            }
+          ],
+          "abstract": false
+        },
+        "tags": ["table-inferred", "has-relationships"]
+      },
+      {
+        "id": "model::App\\Models\\Invoice",
+        "type": "model",
+        "label": "Invoice",
+        "group": "App\\Models",
+        "file": {
+          "path": "app/Models/Invoice.php",
+          "absolute_path": "/demo/atlas-demo/app/Models/Invoice.php",
+          "type": "model",
+          "line_start": 9,
+          "line_end": null
+        },
+        "metadata": {
+          "fqcn": "App\\Models\\Invoice",
+          "name": "Invoice",
+          "namespace": "App\\Models",
+          "table": "billing_invoices",
+          "table_source": "declared",
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\Invoice::order",
+              "name": "order",
+              "type": "belongsTo",
+              "related_model": "App\\Models\\Order",
+              "foreign_key": "order_id",
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": false,
+              "polymorphic": false,
+              "line": 15
+            }
+          ],
+          "scopes": [],
+          "casts": [],
+          "fillable": ["order_id", "number", "issued_at"],
+          "guarded": null,
+          "hidden": [],
+          "appends": [],
+          "observers": [],
+          "events": [],
+          "factory": null,
+          "parent": "Illuminate\\Database\\Eloquent\\Model",
+          "interfaces": [],
+          "traits": [],
+          "methods": [
+            {
+              "name": "order",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": null,
               "attributes": [],
               "line_start": 15,
-              "line_end": 18,
-              "calls": [],
-              "queries": []
+              "line_end": 18
             }
           ],
-          "dependencies": [],
           "abstract": false
         },
-        "tags": ["has-model", "model-inferred"]
+        "tags": ["has-relationships"]
       },
       {
-        "id": "repository::App\\Repositories\\AbstractRepository",
-        "type": "repository",
-        "label": "AbstractRepository",
-        "group": "App\\Repositories",
+        "id": "model::App\\Models\\Customer",
+        "type": "model",
+        "label": "Customer",
+        "group": "App\\Models",
         "file": {
-          "path": "app/Repositories/AbstractRepository.php",
-          "absolute_path": "/demo/app-repositories/app/Repositories/AbstractRepository.php",
-          "type": "repository",
-          "line_start": 7,
+          "path": "app/Models/Customer.php",
+          "absolute_path": "/demo/atlas-demo/app/Models/Customer.php",
+          "type": "model",
+          "line_start": 10,
           "line_end": null
         },
         "metadata": {
-          "fqcn": "App\\Repositories\\AbstractRepository",
-          "name": "AbstractRepository",
-          "namespace": "App\\Repositories",
-          "parent": null,
-          "interface": null,
-          "model": null,
-          "model_source": null,
-          "interfaces": [],
-          "traits": [],
-          "query_methods": [],
-          "methods": [
+          "fqcn": "App\\Models\\Customer",
+          "name": "Customer",
+          "namespace": "App\\Models",
+          "table": "customers",
+          "table_source": "convention",
+          "relationships": [
             {
-              "name": "perPage",
-              "visibility": "public",
-              "parameters": [],
-              "return_type": "int",
-              "attributes": [],
-              "line_start": 9,
-              "line_end": 9,
-              "calls": [],
-              "queries": []
+              "id": "model_relationship::App\\Models\\Customer::orders",
+              "name": "orders",
+              "type": "hasMany",
+              "related_model": "App\\Models\\Order",
+              "foreign_key": "customer_id",
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": true,
+              "polymorphic": false,
+              "line": 24
+            },
+            {
+              "id": "model_relationship::App\\Models\\Customer::invoices",
+              "name": "invoices",
+              "type": "hasManyThrough",
+              "related_model": "App\\Models\\Invoice",
+              "foreign_key": null,
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": "App\\Models\\Order",
+              "to_many": true,
+              "polymorphic": false,
+              "line": 29
             }
           ],
-          "dependencies": [],
-          "abstract": true
+          "scopes": ["verified"],
+          "casts": {
+            "verified_at": "immutable_datetime",
+            "preferences": "array"
+          },
+          "fillable": null,
+          "guarded": [],
+          "hidden": [],
+          "appends": [],
+          "observers": ["App\\Observers\\CustomerObserver"],
+          "events": [],
+          "factory": "Database\\Factories\\CustomerFactory",
+          "parent": "Illuminate\\Database\\Eloquent\\Model",
+          "interfaces": [],
+          "traits": ["Illuminate\\Database\\Eloquent\\Factories\\HasFactory"],
+          "methods": [
+            {
+              "name": "casts",
+              "visibility": "protected",
+              "parameters": [],
+              "return_type": "array",
+              "attributes": [],
+              "line_start": 16,
+              "line_end": 22
+            },
+            {
+              "name": "orders",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 24,
+              "line_end": 27
+            },
+            {
+              "name": "invoices",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 29,
+              "line_end": 32
+            },
+            {
+              "name": "scopeVerified",
+              "visibility": "public",
+              "parameters": [
+                {
+                  "name": "query",
+                  "type": null,
+                  "nullable": false,
+                  "default": null
+                }
+              ],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 34,
+              "line_end": 37
+            }
+          ],
+          "abstract": false
         },
-        "tags": ["abstract"]
+        "tags": ["table-inferred", "has-relationships", "mass-assignable"]
+      },
+      {
+        "id": "factory::Database\\Factories\\CustomerFactory",
+        "type": "factory",
+        "label": "CustomerFactory",
+        "group": "Database\\Factories",
+        "file": null,
+        "metadata": {
+          "fqcn": "Database\\Factories\\CustomerFactory",
+          "referenced_only": true
+        },
+        "tags": ["referenced"]
+      },
+      {
+        "id": "model::App\\Models\\Tag",
+        "type": "model",
+        "label": "Tag",
+        "group": "App\\Models",
+        "file": {
+          "path": "app/Models/Tag.php",
+          "absolute_path": "/demo/atlas-demo/app/Models/Tag.php",
+          "type": "model",
+          "line_start": 9,
+          "line_end": null
+        },
+        "metadata": {
+          "fqcn": "App\\Models\\Tag",
+          "name": "Tag",
+          "namespace": "App\\Models",
+          "table": "tags",
+          "table_source": "convention",
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\Tag::orders",
+              "name": "orders",
+              "type": "belongsToMany",
+              "related_model": "App\\Models\\Order",
+              "foreign_key": null,
+              "local_key": null,
+              "pivot_table": "order_tag",
+              "through_model": null,
+              "to_many": true,
+              "polymorphic": false,
+              "line": 13
+            }
+          ],
+          "scopes": [],
+          "casts": [],
+          "fillable": ["name"],
+          "guarded": null,
+          "hidden": [],
+          "appends": [],
+          "observers": [],
+          "events": [],
+          "factory": null,
+          "parent": "Illuminate\\Database\\Eloquent\\Model",
+          "interfaces": [],
+          "traits": [],
+          "methods": [
+            {
+              "name": "orders",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 13,
+              "line_end": 16
+            }
+          ],
+          "abstract": false
+        },
+        "tags": ["table-inferred", "has-relationships"]
       }
     ],
     "edges": [
@@ -533,6 +871,22 @@
       {
         "id": "edge::uses_middleware::route::get::/orders->middleware::auth",
         "source": "route::get::/orders",
+        "target": "middleware::auth",
+        "type": "uses_middleware",
+        "label": null,
+        "metadata": []
+      },
+      {
+        "id": "edge::routes_to::route::post::/orders->controller::App\\Http\\Controllers\\OrderController",
+        "source": "route::post::/orders",
+        "target": "controller::App\\Http\\Controllers\\OrderController",
+        "type": "routes_to",
+        "label": "store",
+        "metadata": []
+      },
+      {
+        "id": "edge::uses_middleware::route::post::/orders->middleware::auth",
+        "source": "route::post::/orders",
         "target": "middleware::auth",
         "type": "uses_middleware",
         "label": null,
@@ -555,59 +909,40 @@
         "metadata": []
       },
       {
+        "id": "edge::depends_on::service::App\\Services\\OrderService->repository::App\\Repositories\\CustomerRepository",
+        "source": "service::App\\Services\\OrderService",
+        "target": "repository::App\\Repositories\\CustomerRepository",
+        "type": "depends_on",
+        "label": "customers",
+        "metadata": []
+      },
+      {
         "id": "edge::calls::service::App\\Services\\OrderService->repository::App\\Repositories\\OrderRepository",
         "source": "service::App\\Services\\OrderService",
         "target": "repository::App\\Repositories\\OrderRepository",
         "type": "calls",
-        "label": "recent()",
+        "label": "2 methods",
         "metadata": {
-          "methods": ["recent"],
-          "lines": [15]
+          "methods": ["latest", "create"],
+          "lines": [22, 32]
         }
       },
       {
-        "id": "edge::depends_on::repository::App\\Repositories\\InvoiceRepository->model::App\\Models\\Invoice",
-        "source": "repository::App\\Repositories\\InvoiceRepository",
-        "target": "model::App\\Models\\Invoice",
-        "type": "depends_on",
-        "label": "model (inferred)",
-        "metadata": {
-          "model_source": "static_call",
-          "declared": false
-        }
-      },
-      {
-        "id": "edge::calls::repository::App\\Repositories\\InvoiceRepository->model::App\\Models\\Invoice",
-        "source": "repository::App\\Repositories\\InvoiceRepository",
-        "target": "model::App\\Models\\Invoice",
+        "id": "edge::calls::service::App\\Services\\OrderService->repository::App\\Repositories\\CustomerRepository",
+        "source": "service::App\\Services\\OrderService",
+        "target": "repository::App\\Repositories\\CustomerRepository",
         "type": "calls",
-        "label": "query()",
+        "label": "touch()",
         "metadata": {
-          "methods": ["query"],
-          "lines": [17]
+          "methods": ["touch"],
+          "lines": [30]
         }
-      },
-      {
-        "id": "edge::extends::repository::App\\Repositories\\OrderRepository->repository::App\\Repositories\\AbstractRepository",
-        "source": "repository::App\\Repositories\\OrderRepository",
-        "target": "repository::App\\Repositories\\AbstractRepository",
-        "type": "extends",
-        "label": null,
-        "metadata": []
       },
       {
         "id": "edge::implements::repository::App\\Repositories\\OrderRepository->interface::App\\Support\\Contracts\\OrderRepositoryInterface",
         "source": "repository::App\\Repositories\\OrderRepository",
         "target": "interface::App\\Support\\Contracts\\OrderRepositoryInterface",
         "type": "implements",
-        "label": null,
-        "metadata": []
-      },
-      {
-        "id": "edge::uses_trait::repository::App\\Repositories\\OrderRepository->trait::App\\Support\\Concerns\\Paginates",
-        "source": "repository::App\\Repositories\\OrderRepository",
-        "target": "trait::App\\Support\\Concerns\\Paginates",
-        "type": "uses_trait",
         "label": null,
         "metadata": []
       },
@@ -623,14 +958,6 @@
         }
       },
       {
-        "id": "edge::depends_on::repository::App\\Repositories\\OrderRepository->repository::App\\Repositories\\AuditRepository",
-        "source": "repository::App\\Repositories\\OrderRepository",
-        "target": "repository::App\\Repositories\\AuditRepository",
-        "type": "depends_on",
-        "label": "audits",
-        "metadata": []
-      },
-      {
         "id": "edge::calls::repository::App\\Repositories\\OrderRepository->model::App\\Models\\Order",
         "source": "repository::App\\Repositories\\OrderRepository",
         "target": "model::App\\Models\\Order",
@@ -638,7 +965,7 @@
         "label": "newQuery()",
         "metadata": {
           "methods": ["newQuery"],
-          "lines": [31]
+          "lines": [19]
         }
       },
       {
@@ -660,25 +987,278 @@
         "label": "query()",
         "metadata": {
           "methods": ["query"],
-          "lines": [18]
+          "lines": [15]
         }
       },
       {
-        "id": "edge::depends_on::repository::App\\Repositories\\AuditRepository->model::App\\Models\\Audit",
-        "source": "repository::App\\Repositories\\AuditRepository",
-        "target": "model::App\\Models\\Audit",
+        "id": "edge::uses_trait::model::App\\Models\\Order->trait::Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+        "source": "model::App\\Models\\Order",
+        "target": "trait::Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+        "type": "uses_trait",
+        "label": null,
+        "metadata": []
+      },
+      {
+        "id": "edge::uses_trait::model::App\\Models\\Order->trait::Illuminate\\Database\\Eloquent\\SoftDeletes",
+        "source": "model::App\\Models\\Order",
+        "target": "trait::Illuminate\\Database\\Eloquent\\SoftDeletes",
+        "type": "uses_trait",
+        "label": null,
+        "metadata": []
+      },
+      {
+        "id": "edge::depends_on::model::App\\Models\\Order->factory::Database\\Factories\\OrderFactory",
+        "source": "model::App\\Models\\Order",
+        "target": "factory::Database\\Factories\\OrderFactory",
         "type": "depends_on",
-        "label": "model (inferred)",
+        "label": "factory",
+        "metadata": []
+      },
+      {
+        "id": "edge::has_relationship::model::App\\Models\\Order->model::App\\Models\\Customer",
+        "source": "model::App\\Models\\Order",
+        "target": "model::App\\Models\\Customer",
+        "type": "has_relationship",
+        "label": "belongsTo customer",
         "metadata": {
-          "model_source": "return_type",
-          "declared": false
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\Order::customer",
+              "name": "customer",
+              "type": "belongsTo",
+              "related_model": "App\\Models\\Customer",
+              "foreign_key": "customer_id",
+              "local_key": "id",
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": false,
+              "polymorphic": false,
+              "line": 32
+            }
+          ]
+        }
+      },
+      {
+        "id": "edge::has_relationship::model::App\\Models\\Order->model::App\\Models\\OrderItem",
+        "source": "model::App\\Models\\Order",
+        "target": "model::App\\Models\\OrderItem",
+        "type": "has_relationship",
+        "label": "hasMany items",
+        "metadata": {
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\Order::items",
+              "name": "items",
+              "type": "hasMany",
+              "related_model": "App\\Models\\OrderItem",
+              "foreign_key": "order_id",
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": true,
+              "polymorphic": false,
+              "line": 37
+            }
+          ]
+        }
+      },
+      {
+        "id": "edge::has_relationship::model::App\\Models\\Order->model::App\\Models\\Invoice",
+        "source": "model::App\\Models\\Order",
+        "target": "model::App\\Models\\Invoice",
+        "type": "has_relationship",
+        "label": "hasOne invoice",
+        "metadata": {
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\Order::invoice",
+              "name": "invoice",
+              "type": "hasOne",
+              "related_model": "App\\Models\\Invoice",
+              "foreign_key": "order_id",
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": false,
+              "polymorphic": false,
+              "line": 42
+            }
+          ]
+        }
+      },
+      {
+        "id": "edge::has_relationship::model::App\\Models\\Order->model::App\\Models\\Tag",
+        "source": "model::App\\Models\\Order",
+        "target": "model::App\\Models\\Tag",
+        "type": "has_relationship",
+        "label": "belongsToMany tags",
+        "metadata": {
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\Order::tags",
+              "name": "tags",
+              "type": "belongsToMany",
+              "related_model": "App\\Models\\Tag",
+              "foreign_key": null,
+              "local_key": null,
+              "pivot_table": "order_tag",
+              "through_model": null,
+              "to_many": true,
+              "polymorphic": false,
+              "line": 47
+            }
+          ]
+        }
+      },
+      {
+        "id": "edge::dispatches::model::App\\Models\\Order->event::App\\Events\\OrderPlaced",
+        "source": "model::App\\Models\\Order",
+        "target": "event::App\\Events\\OrderPlaced",
+        "type": "dispatches",
+        "label": "created",
+        "metadata": []
+      },
+      {
+        "id": "edge::has_relationship::model::App\\Models\\OrderItem->model::App\\Models\\Order",
+        "source": "model::App\\Models\\OrderItem",
+        "target": "model::App\\Models\\Order",
+        "type": "has_relationship",
+        "label": "belongsTo order",
+        "metadata": {
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\OrderItem::order",
+              "name": "order",
+              "type": "belongsTo",
+              "related_model": "App\\Models\\Order",
+              "foreign_key": "order_id",
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": false,
+              "polymorphic": false,
+              "line": 18
+            }
+          ]
+        }
+      },
+      {
+        "id": "edge::has_relationship::model::App\\Models\\Invoice->model::App\\Models\\Order",
+        "source": "model::App\\Models\\Invoice",
+        "target": "model::App\\Models\\Order",
+        "type": "has_relationship",
+        "label": "belongsTo order",
+        "metadata": {
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\Invoice::order",
+              "name": "order",
+              "type": "belongsTo",
+              "related_model": "App\\Models\\Order",
+              "foreign_key": "order_id",
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": false,
+              "polymorphic": false,
+              "line": 15
+            }
+          ]
+        }
+      },
+      {
+        "id": "edge::uses_trait::model::App\\Models\\Customer->trait::Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+        "source": "model::App\\Models\\Customer",
+        "target": "trait::Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+        "type": "uses_trait",
+        "label": null,
+        "metadata": []
+      },
+      {
+        "id": "edge::depends_on::model::App\\Models\\Customer->factory::Database\\Factories\\CustomerFactory",
+        "source": "model::App\\Models\\Customer",
+        "target": "factory::Database\\Factories\\CustomerFactory",
+        "type": "depends_on",
+        "label": "factory",
+        "metadata": []
+      },
+      {
+        "id": "edge::has_relationship::model::App\\Models\\Customer->model::App\\Models\\Order",
+        "source": "model::App\\Models\\Customer",
+        "target": "model::App\\Models\\Order",
+        "type": "has_relationship",
+        "label": "hasMany orders",
+        "metadata": {
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\Customer::orders",
+              "name": "orders",
+              "type": "hasMany",
+              "related_model": "App\\Models\\Order",
+              "foreign_key": "customer_id",
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": null,
+              "to_many": true,
+              "polymorphic": false,
+              "line": 24
+            }
+          ]
+        }
+      },
+      {
+        "id": "edge::has_relationship::model::App\\Models\\Customer->model::App\\Models\\Invoice",
+        "source": "model::App\\Models\\Customer",
+        "target": "model::App\\Models\\Invoice",
+        "type": "has_relationship",
+        "label": "hasManyThrough invoices",
+        "metadata": {
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\Customer::invoices",
+              "name": "invoices",
+              "type": "hasManyThrough",
+              "related_model": "App\\Models\\Invoice",
+              "foreign_key": null,
+              "local_key": null,
+              "pivot_table": null,
+              "through_model": "App\\Models\\Order",
+              "to_many": true,
+              "polymorphic": false,
+              "line": 29
+            }
+          ]
+        }
+      },
+      {
+        "id": "edge::has_relationship::model::App\\Models\\Tag->model::App\\Models\\Order",
+        "source": "model::App\\Models\\Tag",
+        "target": "model::App\\Models\\Order",
+        "type": "has_relationship",
+        "label": "belongsToMany orders",
+        "metadata": {
+          "relationships": [
+            {
+              "id": "model_relationship::App\\Models\\Tag::orders",
+              "name": "orders",
+              "type": "belongsToMany",
+              "related_model": "App\\Models\\Order",
+              "foreign_key": null,
+              "local_key": null,
+              "pivot_table": "order_tag",
+              "through_model": null,
+              "to_many": true,
+              "polymorphic": false,
+              "line": 13
+            }
+          ]
         }
       }
     ]
   },
   "results": {
     "routes": {
-      "routes": 1,
+      "routes": 2,
       "files_analyzed": 1,
       "files_skipped": 0
     },
@@ -691,23 +1271,31 @@
     },
     "controllers": {
       "controllers": 1,
-      "methods": 1,
+      "methods": 2,
       "files_analyzed": 1,
       "files_skipped": 0
     },
     "services": {
       "services": 1,
       "bindings": 1,
-      "call_sites": 1,
+      "call_sites": 3,
       "files_analyzed": 2,
       "files_skipped": 0
     },
     "repositories": {
-      "repositories": 7,
-      "models_inferred": 4,
-      "query_methods": 5,
+      "repositories": 2,
+      "models_inferred": 2,
+      "query_methods": 3,
       "bindings": 1,
-      "files_analyzed": 8,
+      "files_analyzed": 3,
+      "files_skipped": 0
+    },
+    "models": {
+      "models": 5,
+      "relationships": 9,
+      "tables_inferred": 3,
+      "observers": 1,
+      "files_analyzed": 6,
       "files_skipped": 0
     }
   },

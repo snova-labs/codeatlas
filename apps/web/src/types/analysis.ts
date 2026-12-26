@@ -205,6 +205,87 @@ export function isRepositoryMetadata(
   return typeof m['fqcn'] === 'string' && 'model_source' in m && Array.isArray(m['query_methods']);
 }
 
+/** How a model's table name was determined (JSON_SCHEMA.md models result). */
+export type TableSource = 'declared' | 'convention';
+
+/**
+ * Every Eloquent relationship method the model analyzer recognises.
+ * The value is the method name exactly as it is written in the model.
+ */
+export type RelationType =
+  | 'hasOne'
+  | 'hasMany'
+  | 'belongsTo'
+  | 'belongsToMany'
+  | 'hasOneThrough'
+  | 'hasManyThrough'
+  | 'morphTo'
+  | 'morphOne'
+  | 'morphMany'
+  | 'morphToMany'
+  | 'morphedByMany';
+
+export interface ModelRelationship {
+  id: string;
+  name: string;
+  type: RelationType;
+  related_model: string | null;
+  foreign_key: string | null;
+  local_key: string | null;
+  pivot_table: string | null;
+  through_model: string | null;
+  to_many: boolean;
+  polymorphic: boolean;
+  line: number;
+}
+
+/** Model analyzer node metadata (JSON_SCHEMA.md models result). */
+export interface ModelMetadata {
+  fqcn: string;
+  name: string;
+  namespace: string | null;
+  table: string;
+  table_source: TableSource;
+  relationships: ModelRelationship[];
+  scopes: string[];
+  casts: Record<string, string>;
+  /** null when the model does not declare it; [] is a declared empty list. */
+  fillable: string[] | null;
+  /** null when undeclared; [] means mass-assignment protection is off. */
+  guarded: string[] | null;
+  hidden: string[];
+  appends: string[];
+  observers: string[];
+  events: Record<string, string>;
+  factory: string | null;
+  parent: string | null;
+  interfaces: string[];
+  traits: string[];
+  methods: ControllerMethod[];
+  abstract: boolean;
+}
+
+export function isModelMetadata(
+  m: Record<string, unknown>,
+): m is Record<string, unknown> & ModelMetadata {
+  return (
+    typeof m['fqcn'] === 'string' &&
+    typeof m['table'] === 'string' &&
+    Array.isArray(m['relationships'])
+  );
+}
+
+/**
+ * A model with `guarded: []` and no `fillable` has turned
+ * mass-assignment protection off — a different state from one that
+ * simply says nothing, which is why both fields are nullable.
+ */
+export function isMassAssignable(m: ModelMetadata): boolean {
+  return (
+    m.guarded !== null && m.guarded.length === 0 && (m.fillable === null || m.fillable.length === 0)
+  );
+}
+
 export interface AnalysisEdge {
   id: string;
   source: string;

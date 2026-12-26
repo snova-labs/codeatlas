@@ -273,3 +273,35 @@ describe('ModelAnalyzer — dangling endpoints', function (): void {
         expect($unresolved)->not->toBe([]);
     });
 });
+
+describe('ModelAnalyzer — result shape', function (): void {
+    /**
+     * The pipeline's Graph is ID-keyed and would absorb a duplicate, but
+     * the JSON exporter writes each analyzer's nodes straight into the
+     * contract — so a node emitted twice inside one result reaches the
+     * UI as a repeated ID. Several models share a trait, which is how
+     * this happens in practice.
+     */
+    it('emits each node ID once', function (): void {
+        $ids = array_map(
+            static fn(NodeInterface $node): string => $node->id(),
+            analyzeModels()->nodes,
+        );
+
+        expect($ids)->toBe(array_values(array_unique($ids)));
+    });
+
+    it('emits each edge ID once', function (): void {
+        $ids = array_map(
+            static fn(EdgeInterface $edge): string => $edge->id(),
+            analyzeModels()->edges,
+        );
+
+        expect($ids)->toBe(array_values(array_unique($ids)));
+    });
+
+    it('still emits the shared trait node once, not none', function (): void {
+        expect(modelNodesById())
+            ->toHaveKey('trait::Illuminate\\Database\\Eloquent\\Factories\\HasFactory');
+    });
+});

@@ -73,6 +73,9 @@ final class ModelAnalyzer implements AnalyzerInterface
         $nodes = [];
         $edges = [];
         $errors = [];
+
+        /** @var array<string, true> $emitted IDs of referenced nodes already emitted */
+        $emitted = [];
         $filesAnalyzed = 0;
         $filesSkipped = 0;
         $modelCount = 0;
@@ -112,7 +115,22 @@ final class ModelAnalyzer implements AnalyzerInterface
             }
 
             $nodes[] = $this->modelNode($model, $file);
-            $nodes = [...$nodes, ...$this->referencedNodes($model)];
+
+            // Referenced nodes are per-model, but several models share a
+            // trait: two using HasFactory would otherwise emit that node
+            // twice. The pipeline's Graph is ID-keyed and would dedupe
+            // it, but the JSON exporter writes each analyzer's nodes
+            // straight into the contract, so a duplicate emitted inside
+            // one result reaches the UI as a repeated node ID.
+            foreach ($this->referencedNodes($model) as $referenced) {
+                if (isset($emitted[$referenced->id()])) {
+                    continue;
+                }
+
+                $emitted[$referenced->id()] = true;
+                $nodes[] = $referenced;
+            }
+
             $edges = [...$edges, ...$this->modelEdges($model)];
 
             $modelCount++;

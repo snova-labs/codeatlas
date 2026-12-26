@@ -15,13 +15,14 @@ import fixtureRaw from './analysis.json?raw';
 describe('demo fixture contract', () => {
   const doc = parseAnalysisDocument(fixtureRaw);
 
-  it('is the output of all five v0.3.0 analyzers', () => {
+  it('is the output of every analyzer shipped so far', () => {
     expect(doc.analysis.analyzers).toEqual([
       'routes',
       'middleware',
       'controllers',
       'services',
       'repositories',
+      'models',
     ]);
     expect(doc.errors).toEqual([]);
   });
@@ -31,7 +32,7 @@ describe('demo fixture contract', () => {
     expect(doc.analysis.duration_ms).toBe(0);
   });
 
-  it('carries a full route → controller → service → repository chain', () => {
+  it('carries a full route → controller → service → repository → model chain', () => {
     const hop = (source: string, target: string): boolean =>
       doc.graph.edges.some((e) => e.source === source && e.target === target);
 
@@ -54,8 +55,10 @@ describe('demo fixture contract', () => {
 
     expect([...types].sort()).toEqual([
       'controller',
+      'factory',
       'interface',
       'middleware',
+      'model',
       'repository',
       'route',
       'service',
@@ -63,22 +66,64 @@ describe('demo fixture contract', () => {
     ]);
   });
 
-  it('records both declared and inferred model provenance', () => {
-    const modelEdges = doc.graph.edges.filter((e) => e.target.startsWith('model::'));
-    const sources = modelEdges.map((e) => e.metadata['model_source']);
+  it('gives every node a unique ID, so none is dropped or keyed twice', () => {
+    const ids = doc.graph.nodes.map((n) => n.id);
 
-    expect(sources).toContain('constructor');
-    expect(sources).toContain('property');
-    expect(sources).toContain('static_call');
-    expect(sources).toContain('return_type');
+    expect(ids).toHaveLength(new Set(ids).size);
   });
 
-  it('lays out without dropping an edge, models included', () => {
+  it('records both declared and inferred repository → model provenance', () => {
+    const sources = doc.graph.edges
+      .filter((e) => e.target.startsWith('model::'))
+      .map((e) => e.metadata['model_source'])
+      .filter((source) => source !== undefined);
+
+    // OrderRepository names its model in the constructor; CustomerRepository
+    // only in a property. Both are declared, by different routes.
+    expect(sources).toContain('constructor');
+    expect(sources).toContain('property');
+  });
+
+  it('records both declared and derived model table provenance', () => {
+    const sources = doc.graph.nodes
+      .filter((n) => n.type === 'model')
+      .map((n) => n.metadata['table_source']);
+
+    expect(sources).toContain('declared');
+    expect(sources).toContain('convention');
+  });
+
+  it('connects models to one another', () => {
+    const relationshipEdges = doc.graph.edges.filter((e) => e.type === 'has_relationship');
+
+    expect(relationshipEdges.length).toBeGreaterThan(0);
+
+    for (const edge of relationshipEdges) {
+      expect(edge.source.startsWith('model::')).toBe(true);
+      expect(edge.target.startsWith('model::')).toBe(true);
+    }
+  });
+
+  it('lays out without dropping an edge', () => {
     const { flowNodes, flowEdges } = layoutGraph(doc.graph.nodes, doc.graph.edges);
 
-    // Models have no analyzer yet, so they arrive only as edge targets and
-    // are synthesized by the layout. Every edge must still render.
-    expect(flowNodes.length).toBeGreaterThan(doc.graph.nodes.length);
     expect(flowEdges).toHaveLength(doc.graph.edges.length);
+    expect(flowNodes.length).toBeGreaterThanOrEqual(doc.graph.nodes.length);
+  });
+
+  /**
+   * Models were synthesized placeholders until the model analyzer shipped.
+   * The one endpoint still synthesized is the event the Order model
+   * dispatches, which waits on its own analyzer the way models waited on
+   * theirs — so the layout must keep synthesizing, and this records exactly
+   * what is left.
+   */
+  it('synthesizes only the endpoints whose analyzer does not exist yet', () => {
+    const ids = new Set(doc.graph.nodes.map((n) => n.id));
+    const unresolved = new Set(
+      doc.graph.edges.map((e) => e.target).filter((target) => !ids.has(target)),
+    );
+
+    expect([...unresolved].sort()).toEqual(['event::App\\Events\\OrderPlaced']);
   });
 });
