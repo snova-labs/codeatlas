@@ -445,7 +445,7 @@ final class EventAnalyzer implements AnalyzerInterface
             qualifier: $event->fqcn,
             label: $event->name,
             group: $event->namespace,
-            file: $file?->withLineRange($event->line),
+            file: $this->located($file, $event->line),
             metadata: [...$event->toArray(), 'referenced_only' => $file === null],
             tags: $tags,
         );
@@ -481,7 +481,7 @@ final class EventAnalyzer implements AnalyzerInterface
             qualifier: $listener->fqcn,
             label: $listener->name,
             group: $listener->namespace,
-            file: $file?->withLineRange($listener->line),
+            file: $this->located($file, $listener->line),
             metadata: [...$listener->toNodeArray(), 'referenced_only' => $file === null],
             tags: $tags,
         );
@@ -598,6 +598,22 @@ final class EventAnalyzer implements AnalyzerInterface
         }
 
         return null;
+    }
+
+    /**
+     * A file reference carrying the line the class was declared on, where
+     * both are known.
+     *
+     * A class named only by a registration or a dispatch has no file and
+     * no line — the two are null together — so neither is invented here.
+     */
+    private function located(?FileReference $file, ?int $line): ?FileReference
+    {
+        if ($file === null) {
+            return null;
+        }
+
+        return $line === null ? $file : $file->withLineRange($line);
     }
 
     /**
