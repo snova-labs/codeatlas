@@ -108,10 +108,11 @@ CodeAtlas\Exporters\*\       → packages/exporters/*/src/
 
 ## Current Phase
 
-> **Phase 6 — Services & Repositories (v0.3.0 "Depth")**
+> **Phase 7 — Models (v0.4.0, in progress)**
 > Shipped: v0.1.0 routes, v0.2.0 middleware + controllers, v0.3.0 services +
-> repositories. Five analyzers; `model::` endpoints are still synthesized
-> placeholders until the Phase 7 model analyzer.
+> repositories. Six analyzers with the model analyzer merged; `model::`
+> endpoints are real nodes, and `event::` is now the only synthesized
+> placeholder, pending the event analyzer.
 > See ROADMAP.md and TASKS.md for details.
 
 ## Related Documents

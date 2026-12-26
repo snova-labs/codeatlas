@@ -10,6 +10,19 @@ const COLUMN_ORDER: NodeType[] = [
 const COLUMN_WIDTH = 340;
 const ROW_HEIGHT = 96;
 
+/**
+ * Explicit node dimensions.
+ *
+ * React Flow's MiniMap draws a rect per node from the node's declared or
+ * measured size, and skips any node it has no size for. AtlasNode sizes
+ * itself from its content (min-w/max-w), so without these the minimap
+ * renders its mask over an empty SVG — which reads as a blank grey panel
+ * rather than as a map. Declaring the size also makes the layout
+ * deterministic instead of content-dependent.
+ */
+const NODE_WIDTH = 240;
+const NODE_HEIGHT = 56;
+
 const KNOWN_TYPES = new Set<string>([
   'route', 'controller', 'controller_method', 'interface', 'trait', 'middleware', 'middleware_group',
   'service', 'repository', 'model', 'model_relationship', 'event', 'listener',
@@ -91,6 +104,8 @@ export function layoutGraph(
       id: node.id,
       type: 'atlas',
       position: { x: column * COLUMN_WIDTH, y: row * ROW_HEIGHT },
+      width: NODE_WIDTH,
+      height: NODE_HEIGHT,
       data: { analysis: node },
     };
   });

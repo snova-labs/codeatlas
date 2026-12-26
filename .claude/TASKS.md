@@ -309,3 +309,90 @@ Same runbook as v0.1.0 / v0.2.0:
 A Laravel project's full request path is visible in one graph: route ->
 middleware -> controller -> service -> repository -> model, with constructor
 dependencies and method call sites as distinct edge types.
+
+---
+
+## Sprint 7.0 — Model Analyzer (v0.4.0) ✅
+
+`codeatlas/analyzer-models`. The `model::` endpoints that controllers,
+services and repositories have emitted since v0.2.0 are real nodes.
+
+**Shipped**
+
+- `CodeAtlas\Core\Ast\PropertyReader` — declared property values, with
+  `mapFromMethod()` for Laravel 11's `casts()` method. 18 tests
+- `RelationType`, `TableSource`, `RelationshipData`, `ModelData`
+- `RelationshipExtractor`, `TableInference`, `ObserverExtractor`,
+  `ModelExtractor`, `ModelAnalyzer`, `ModelAnalyzerPlugin`
+- `fixtures/demo-app` — the UI demo's own application
+- `### Models Result` in JSON_SCHEMA.md, documenting the additions
+- 554 backend tests / 1132 assertions; 92 frontend tests
+
+**Decisions**
+
+- **Relationships carry no provenance; tables do.** A relationship is a
+  method calling `$this->hasMany(...)`, so the call is the declaration.
+  A table name, when undeclared, is CodeAtlas reproducing an inflector it
+  cannot call — reported as `TableSource::Convention` and tagged
+  `table-inferred`.
+- **Only unambiguous argument positions are read.** `belongsToMany`'s
+  position 1 is the pivot table, not a foreign key; `morphTo` names no
+  class and gets no related model and no edge.
+- **One edge per related model**, not per relationship — edge identity is
+  source + target + type, so two would collapse and lose a label.
+- **No `Extends` edge to the Eloquent base class.** That every model
+  extends it is a fact about Laravel. Framework _traits_ are kept:
+  `SoftDeletes` changes what a model does.
+- **Attribute-argument reading stayed in the analyzer.** `ClassShape`
+  carries no class-level attributes, and one analyzer needing their values
+  is not yet reason to widen a type every analyzer depends on. Promote on
+  the second need, as `ClassPairExtractor` was.
+- **The demo app is its own fixture.** Borrowing a package's test fixture
+  put two jobs in tension — the repository analyzer wants bare model stubs
+  to infer from, the UI wants relationships to draw — and weakened the
+  join test, whose point is to run over an app none of the analyzers was
+  written for.
+
+**Found and fixed**
+
+- Duplicate node ID: several models share a trait and referenced nodes were
+  built per model. The pipeline's `Graph` is ID-keyed and absorbed it, but
+  the JSON exporter writes each analyzer's nodes straight into the
+  contract. Now deduped, and asserted in two suites.
+- `ObserverExtractor` did not read `observe([A::class, B::class])`. Found
+  because a test named for the array form passed a single class and
+  asserted only that a key existed.
+- The minimap drew zero node rects. Its colours were fixed in v0.3.0 but
+  the panel stayed blank: React Flow sizes minimap rects from a node's
+  declared or measured size, and `AtlasNode` sizes itself from content.
+
+**Known gaps — carried forward, worth acting on**
+
+- **The graph canvas is close to unreadable.** Measured in the built app:
+  the laid-out graph fills **13% of the canvas height** (906×121 in a
+  1040×956 pane) and node labels are illegible at fit-to-view zoom. The
+  columnar layout gives every node type its own column, so each analyzer
+  added makes the graph wider and shorter — nine columns today. This was
+  noted in v0.3.0 as "reads small"; at six analyzers it is a usability
+  problem, not a nicety. **Recommend pulling force-directed layout forward
+  from v0.7**, or giving the layout a bounded number of role-based lanes
+  rather than one column per type.
+- **A service depending on a bound interface produces no edge.** In the
+  demo app, `OrderService` taking an `OrderRepositoryInterface` that a
+  provider binds to `OrderRepository` yields nothing: the service analyzer
+  maps dependencies to node types by namespace and does not consult
+  bindings, which the repository analyzer already reads. The demo app uses
+  the concrete class so the chain is visible. Worth closing in the service
+  analyzer.
+- **Duplicate node IDs are only asserted in the models package.** The same
+  shape exists wherever an analyzer emits a referenced node per subject —
+  two repositories implementing one interface would do it. One assertion
+  per analyzer suite would close it.
+- `event::` is now the only synthesized placeholder, pending the event
+  analyzer.
+
+**Not started in this sprint**
+
+- Phase 7's database/migration analyzer (tables, columns, indexes, foreign
+  keys). The model analyzer reports the table a model maps to; the schema
+  behind it is a separate package.

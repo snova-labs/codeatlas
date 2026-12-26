@@ -114,8 +114,29 @@ describe('dependencyChain', () => {
     expect(chain.nodeIds.has(REPOSITORY)).toBe(true);
     expect(chain.nodeIds.has(MODEL)).toBe(true);
 
-    // AbstractRepository is reached only by an extends edge from
-    // OrderRepository, so it stays off the chain.
-    expect(chain.nodeIds.has('repository::App\\Repositories\\AbstractRepository')).toBe(false);
+    // OrderRepositoryInterface is reached from OrderRepository only by an
+    // `implements` edge, so it stays off the chain: following hierarchy
+    // would sweep in every sibling that happens to share a contract.
+    expect(chain.nodeIds.has('interface::App\\Support\\Contracts\\OrderRepositoryInterface')).toBe(
+      false,
+    );
+
+    // The trait and factory hang off the model by hierarchy and a
+    // depends_on respectively — the trait is excluded, the factory is not.
+    expect(chain.nodeIds.has('trait::Illuminate\\Database\\Eloquent\\SoftDeletes')).toBe(false);
+  });
+
+  /**
+   * Relationship edges are ordinary flow edges, so selecting a service now
+   * reaches the models its repository's model relates to. That is the point
+   * of the model analyzer: the chain no longer stops at the first model.
+   */
+  it('follows relationships past the first model', () => {
+    const doc = parseAnalysisDocument(fixtureRaw);
+    const chain = dependencyChain(doc.graph.edges, SERVICE);
+
+    expect(chain.nodeIds.has('model::App\\Models\\OrderItem')).toBe(true);
+    expect(chain.nodeIds.has('model::App\\Models\\Invoice')).toBe(true);
+    expect(chain.nodeIds.has('model::App\\Models\\Tag')).toBe(true);
   });
 });

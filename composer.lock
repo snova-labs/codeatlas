@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e0c4831ad41c0cab49430debd49466c1",
+    "content-hash": "cddb0d6acbfcc1f67dd34639a5e775b3",
     "packages": [],
     "packages-dev": [
         {
@@ -231,7 +231,7 @@
         },
         {
             "name": "codeatlas/analyzer-controllers",
-            "version": "dev-claude/repository-analyzer",
+            "version": "dev-claude/model-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/controllers",
@@ -294,7 +294,7 @@
         },
         {
             "name": "codeatlas/analyzer-middleware",
-            "version": "dev-claude/repository-analyzer",
+            "version": "dev-claude/model-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/middleware",
@@ -354,8 +354,72 @@
             }
         },
         {
+            "name": "codeatlas/analyzer-models",
+            "version": "dev-claude/model-analyzer",
+            "dist": {
+                "type": "path",
+                "url": "packages/analyzers/models",
+                "reference": "cb7d8f23be31984997f9d850c05d3a8df5d35802"
+            },
+            "require": {
+                "codeatlas/contracts": "@dev",
+                "codeatlas/core": "@dev",
+                "php": "^8.3",
+                "psr/log": "^3.0"
+            },
+            "require-dev": {
+                "pestphp/pest": "^3.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "CodeAtlas\\Analyzers\\Models\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "CodeAtlas\\Analyzers\\Models\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jay Patel",
+                    "email": "novaprime-code@users.noreply.github.com",
+                    "homepage": "https://github.com/novaprime-code",
+                    "role": "Core Contributors"
+                },
+                {
+                    "name": "Ishwari Raut",
+                    "email": "snova-code@users.noreply.github.com",
+                    "homepage": "https://github.com/snova-code",
+                    "role": "Core Contributors"
+                }
+            ],
+            "description": "CodeAtlas model analyzer — extracts Eloquent models, their relationships, table, casts, scopes and events from Laravel applications.",
+            "keywords": [
+                "ast",
+                "codeatlas",
+                "eloquent",
+                "laravel",
+                "models",
+                "static-analysis",
+                "visualization"
+            ],
+            "support": {
+                "issues": "https://github.com/snova-labs/codeatlas/issues",
+                "source": "https://github.com/snova-labs/codeatlas"
+            },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "codeatlas/analyzer-repositories",
-            "version": "dev-claude/repository-analyzer",
+            "version": "dev-claude/model-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/repositories",
@@ -486,7 +550,7 @@
         },
         {
             "name": "codeatlas/analyzer-services",
-            "version": "dev-claude/repository-analyzer",
+            "version": "dev-claude/model-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/services",
@@ -11074,6 +11138,7 @@
     "stability-flags": {
         "codeatlas/analyzer-controllers": 20,
         "codeatlas/analyzer-middleware": 20,
+        "codeatlas/analyzer-models": 20,
         "codeatlas/analyzer-repositories": 20,
         "codeatlas/analyzer-routes": 20,
         "codeatlas/analyzer-services": 20,

@@ -7,12 +7,14 @@ import { synthesizeNode } from '../../lib/graph-layout';
 import { Row } from './primitives';
 import { ControllerView } from './views/ControllerView';
 import { MiddlewareView } from './views/MiddlewareView';
+import { ModelView } from './views/ModelView';
 import { RepositoryView } from './views/RepositoryView';
 import { RouteView } from './views/RouteView';
 import { ServiceView } from './views/ServiceView';
 import {
   isControllerMetadata,
   isMiddlewareMetadata,
+  isModelMetadata,
   isRepositoryMetadata,
   isRouteMetadata,
   isServiceMetadata,
@@ -55,6 +57,11 @@ function TypedView({ node }: { node: AnalysisNode }): React.JSX.Element {
     case 'repository':
       if (isRepositoryMetadata(meta)) {
         return <RepositoryView meta={meta} />;
+      }
+      break;
+    case 'model':
+      if (isModelMetadata(meta)) {
+        return <ModelView meta={meta} />;
       }
       break;
     default:

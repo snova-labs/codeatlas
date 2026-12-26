@@ -20,11 +20,20 @@ use CodeAtlas\Laravel\CodeAtlasFactory;
 require __DIR__ . '/../vendor/autoload.php';
 
 /**
- * The demo project. app-repositories is the only fixture app that exercises
- * the whole chain — route → middleware → controller → service → repository
- * → model — which is exactly what the UI needs to show.
+ * The demo project.
+ *
+ * Its own fixture, not a package's test fixture. A test fixture is written to
+ * pin down one analyzer's edge cases, and borrowing one for the demo puts two
+ * jobs in tension: the repository analyzer wants bare model stubs to infer
+ * from, while the UI wants models with relationships to draw. It also made the
+ * cross-analyzer join test weaker, since that test's point is to run over an
+ * application none of the analyzers was written for.
+ *
+ * This app exercises the whole chain instead — route → middleware →
+ * controller → service → repository → model → related models — and every
+ * analyzer added from here should extend it.
  */
-const SOURCE_APP = __DIR__ . '/../packages/analyzers/repositories/tests/Fixtures/app-repositories';
+const SOURCE_APP = __DIR__ . '/../fixtures/demo-app';
 const TARGET = __DIR__ . '/../apps/web/src/fixtures/analysis.json';
 
 /**
@@ -33,7 +42,7 @@ const TARGET = __DIR__ . '/../apps/web/src/fixtures/analysis.json';
  * every run rewrites the fixture with a new checkout path and duration, and
  * the diff hides whatever actually changed.
  */
-const STABLE_ROOT = '/demo/app-repositories';
+const STABLE_ROOT = '/demo/atlas-demo';
 const STABLE_TIMESTAMP = '2026-01-01T00:00:00+00:00';
 const STABLE_DURATION_MS = 0;
 

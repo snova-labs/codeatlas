@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Events\OrderPlaced;
+use App\Observers\OrderObserver;
+use Illuminate\Database\Eloquent\Model;
+
+class Order extends Model
+{
+    protected $table = 'orders';
+
+    protected $connection = Order::class;
+
+    protected $fillable = ['reference', 'status', 'total'];
+
+    protected $guarded = [];
+
+    protected $hidden = ['internal_note', self::SECRET];
+
+    protected $perPage = 25;
+
+    protected $timestamps = false;
+
+    protected $casts = [
+        'placed_at' => 'datetime',
+        'total' => 'decimal:2',
+        'meta' => 'array',
+    ];
+
+    protected $dispatchesEvents = [
+        'created' => OrderPlaced::class,
+    ];
+
+    protected $observers = [OrderObserver::class];
+
+    protected $computed = strtoupper('nope');
+
+    protected $mixedBag = ['readable', strtoupper('nope'), 'also-readable'];
+
+    protected $notAnArray = 'scalar';
+
+    public const SECRET = 'secret_column';
+
+    protected function casts(): array
+    {
+        return [
+            'placed_at' => 'immutable_datetime',
+            'flags' => 'collection',
+        ];
+    }
+
+    protected function builtFromStatements(): array
+    {
+        $out = [];
+        $out['a'] = 'b';
+
+        return $out;
+    }
+
+    public function scopeActive($query)
+    {
+        return $query;
+    }
+}

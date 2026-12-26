@@ -1,0 +1,6 @@
+{
+  "name": "demo/atlas-demo",
+  "require": {
+    "laravel/framework": "^11.0"
+  }
+}

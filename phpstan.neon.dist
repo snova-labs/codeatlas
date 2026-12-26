@@ -11,6 +11,7 @@ parameters:
         - packages/analyzers/controllers/src
         - packages/analyzers/services/src
         - packages/analyzers/repositories/src
+        - packages/analyzers/models/src
         - packages/exporters/json/src
 
     tmpDir: .phpstan
