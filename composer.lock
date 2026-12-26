@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "466cb1fa402cc5592a6d1dc68a3b4358",
+    "content-hash": "b2e174ba114295ef1afc38c86d7413ef",
     "packages": [],
     "packages-dev": [
         {
@@ -231,7 +231,7 @@
         },
         {
             "name": "codeatlas/analyzer-controllers",
-            "version": "dev-claude/event-analyzer",
+            "version": "dev-claude/job-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/controllers",
@@ -294,7 +294,7 @@
         },
         {
             "name": "codeatlas/analyzer-events",
-            "version": "dev-claude/event-analyzer",
+            "version": "dev-claude/job-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/events",
@@ -356,8 +356,72 @@
             }
         },
         {
+            "name": "codeatlas/analyzer-jobs",
+            "version": "dev-claude/job-analyzer",
+            "dist": {
+                "type": "path",
+                "url": "packages/analyzers/jobs",
+                "reference": "f4836b9f66d165fac769a3fd417ebb3c2d01a55a"
+            },
+            "require": {
+                "codeatlas/contracts": "@dev",
+                "codeatlas/core": "@dev",
+                "php": "^8.3",
+                "psr/log": "^3.0"
+            },
+            "require-dev": {
+                "pestphp/pest": "^3.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "CodeAtlas\\Analyzers\\Jobs\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "CodeAtlas\\Analyzers\\Jobs\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jay Patel",
+                    "email": "novaprime-code@users.noreply.github.com",
+                    "homepage": "https://github.com/novaprime-code",
+                    "role": "Core Contributors"
+                },
+                {
+                    "name": "Ishwari Raut",
+                    "email": "snova-code@users.noreply.github.com",
+                    "homepage": "https://github.com/snova-code",
+                    "role": "Core Contributors"
+                }
+            ],
+            "description": "CodeAtlas job analyzer — extracts queued job classes, their queue configuration, chains, batches, and where each job is dispatched, from Laravel applications.",
+            "keywords": [
+                "ast",
+                "codeatlas",
+                "jobs",
+                "laravel",
+                "queue",
+                "static-analysis",
+                "visualization"
+            ],
+            "support": {
+                "issues": "https://github.com/snova-labs/codeatlas/issues",
+                "source": "https://github.com/snova-labs/codeatlas"
+            },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "codeatlas/analyzer-middleware",
-            "version": "dev-claude/event-analyzer",
+            "version": "dev-claude/job-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/middleware",
@@ -418,7 +482,7 @@
         },
         {
             "name": "codeatlas/analyzer-models",
-            "version": "dev-claude/event-analyzer",
+            "version": "dev-claude/job-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/models",
@@ -482,7 +546,7 @@
         },
         {
             "name": "codeatlas/analyzer-repositories",
-            "version": "dev-claude/event-analyzer",
+            "version": "dev-claude/job-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/repositories",
@@ -613,7 +677,7 @@
         },
         {
             "name": "codeatlas/analyzer-services",
-            "version": "dev-claude/event-analyzer",
+            "version": "dev-claude/job-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/services",
@@ -11201,6 +11265,7 @@
     "stability-flags": {
         "codeatlas/analyzer-controllers": 20,
         "codeatlas/analyzer-events": 20,
+        "codeatlas/analyzer-jobs": 20,
         "codeatlas/analyzer-middleware": 20,
         "codeatlas/analyzer-models": 20,
         "codeatlas/analyzer-repositories": 20,

@@ -37,6 +37,7 @@ jobs:
               repo: codeatlas-analyzer-repositories,
             }
           - { path: packages/analyzers/events, repo: codeatlas-analyzer-events }
+          - { path: packages/analyzers/jobs, repo: codeatlas-analyzer-jobs }
           - { path: packages/analyzers/models, repo: codeatlas-analyzer-models }
           - { path: packages/exporters/json, repo: codeatlas-exporter-json }
           - { path: packages/laravel, repo: codeatlas-laravel }

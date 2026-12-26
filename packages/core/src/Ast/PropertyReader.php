@@ -108,6 +108,58 @@ final class PropertyReader
     }
 
     /**
+     * A whole-number default: `public $tries = 3;`.
+     *
+     * Queue configuration is numeric, and `string()` would hand back "3"
+     * for a literal 3 and for the string "3" alike. Reading it as an int
+     * keeps the two apart and keeps the JSON contract's types honest.
+     *
+     * Returns null when the property is absent or is not a plain integer —
+     * a computed default is left alone rather than half-interpreted.
+     */
+    public function int(Class_ $class, string $name): ?int
+    {
+        $default = $this->defaultOf($class, $name);
+
+        return $default instanceof Int_ ? $default->value : null;
+    }
+
+    /**
+     * A list of whole numbers: `public $backoff = [10, 30, 60];`.
+     *
+     * A bare `public $backoff = 10;` is read as the single-element list
+     * `[10]`, because Laravel accepts both and they mean the same thing.
+     *
+     * @return list<int>|null null when the property is not declared
+     */
+    public function ints(Class_ $class, string $name): ?array
+    {
+        $default = $this->defaultOf($class, $name);
+
+        if ($default === null) {
+            return null;
+        }
+
+        if ($default instanceof Int_) {
+            return [$default->value];
+        }
+
+        if (!$default instanceof Array_) {
+            return [];
+        }
+
+        $values = [];
+
+        foreach ($default->items as $item) {
+            if ($item instanceof ArrayItem && $item->value instanceof Int_) {
+                $values[] = $item->value->value;
+            }
+        }
+
+        return $values;
+    }
+
+    /**
      * A keyed default: `protected $casts = ['verified_at' => 'datetime'];`.
      *
      * @return array<string, string>|null null when the property is not declared

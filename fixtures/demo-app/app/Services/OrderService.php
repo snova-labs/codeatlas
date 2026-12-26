@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Events\OrderConfirmed;
+use App\Jobs\ReconcilePayment;
+use App\Jobs\SendOrderInvoice;
 use App\Repositories\CustomerRepository;
 use App\Repositories\OrderRepository;
+use Illuminate\Support\Facades\Bus;
 
 class OrderService
 {
@@ -33,6 +36,8 @@ class OrderService
         $order = $this->orders->create($attributes);
 
         event(new OrderConfirmed($order));
+
+        Bus::chain([new SendOrderInvoice(), new ReconcilePayment()])->dispatch();
 
         return $order;
     }

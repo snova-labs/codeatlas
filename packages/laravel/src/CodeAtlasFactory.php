@@ -8,6 +8,8 @@ use CodeAtlas\Analyzers\Controllers\ControllerAnalyzer;
 use CodeAtlas\Analyzers\Controllers\ControllerAnalyzerPlugin;
 use CodeAtlas\Analyzers\Events\EventAnalyzer;
 use CodeAtlas\Analyzers\Events\EventAnalyzerPlugin;
+use CodeAtlas\Analyzers\Jobs\JobAnalyzer;
+use CodeAtlas\Analyzers\Jobs\JobAnalyzerPlugin;
 use CodeAtlas\Analyzers\Middleware\MiddlewareAnalyzer;
 use CodeAtlas\Analyzers\Middleware\MiddlewareAnalyzerPlugin;
 use CodeAtlas\Analyzers\Models\ModelAnalyzer;
@@ -78,6 +80,7 @@ final class CodeAtlasFactory
             RepositoryAnalyzerPlugin::class,
             ModelAnalyzerPlugin::class,
             EventAnalyzerPlugin::class,
+            JobAnalyzerPlugin::class,
             JsonExporterPlugin::class,
         ]);
         $loader->tagAnalyzer(RouteAnalyzer::class);
@@ -87,6 +90,7 @@ final class CodeAtlasFactory
         $loader->tagAnalyzer(RepositoryAnalyzer::class);
         $loader->tagAnalyzer(ModelAnalyzer::class);
         $loader->tagAnalyzer(EventAnalyzer::class);
+        $loader->tagAnalyzer(JobAnalyzer::class);
         $loader->tagExporter(JsonExporter::class);
 
         $events = new EventBus();

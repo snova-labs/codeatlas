@@ -12,6 +12,7 @@ parameters:
         - packages/analyzers/services/src
         - packages/analyzers/repositories/src
         - packages/analyzers/events/src
+        - packages/analyzers/jobs/src
         - packages/analyzers/models/src
         - packages/exporters/json/src
 
