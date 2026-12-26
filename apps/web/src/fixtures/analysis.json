@@ -18,7 +18,8 @@
             "services",
             "repositories",
             "models",
-            "events"
+            "events",
+            "jobs"
         ]
     },
     "graph": {
@@ -193,7 +194,7 @@
                     "path": "app/Services/OrderService.php",
                     "absolute_path": "/demo/atlas-demo/app/Services/OrderService.php",
                     "type": "service",
-                    "line_start": 11,
+                    "line_start": 14,
                     "line_end": null
                 },
                 "metadata": {
@@ -211,8 +212,8 @@
                             "parameters": [],
                             "return_type": "array",
                             "attributes": [],
-                            "line_start": 21,
-                            "line_end": 24,
+                            "line_start": 24,
+                            "line_end": 27,
                             "calls": [
                                 "App\\Repositories\\OrderRepository::latest"
                             ]
@@ -230,11 +231,12 @@
                             ],
                             "return_type": "mixed",
                             "attributes": [],
-                            "line_start": 29,
-                            "line_end": 38,
+                            "line_start": 32,
+                            "line_end": 43,
                             "calls": [
                                 "App\\Repositories\\CustomerRepository::touch",
-                                "App\\Repositories\\OrderRepository::create"
+                                "App\\Repositories\\OrderRepository::create",
+                                "Illuminate\\Support\\Facades\\Bus::chain"
                             ]
                         }
                     ],
@@ -1048,7 +1050,8 @@
                     "namespace": "App\\Events",
                     "listeners": [],
                     "dispatched_by": [
-                        "App\\Services\\OrderService::place"
+                        "App\\Services\\OrderService::place",
+                        "App\\Jobs\\SendOrderInvoice::handle"
                     ],
                     "dispatch_sites": [
                         {
@@ -1056,7 +1059,14 @@
                             "class": "App\\Services\\OrderService",
                             "method": "place",
                             "style": "helper",
-                            "line": 35
+                            "line": 38
+                        },
+                        {
+                            "origin": "App\\Jobs\\SendOrderInvoice::handle",
+                            "class": "App\\Jobs\\SendOrderInvoice",
+                            "method": "handle",
+                            "style": "helper",
+                            "line": 27
                         }
                     ],
                     "properties": [
@@ -1138,6 +1148,117 @@
                     "queued",
                     "listener-inferred"
                 ]
+            },
+            {
+                "id": "job::App\\Jobs\\ReconcilePayment",
+                "type": "job",
+                "label": "ReconcilePayment",
+                "group": "App\\Jobs",
+                "file": {
+                    "path": "app/Jobs/ReconcilePayment.php",
+                    "absolute_path": "/demo/atlas-demo/app/Jobs/ReconcilePayment.php",
+                    "type": "job",
+                    "line_start": 1,
+                    "line_end": null
+                },
+                "metadata": {
+                    "id": "job::App\\Jobs\\ReconcilePayment",
+                    "fqcn": "App\\Jobs\\ReconcilePayment",
+                    "name": "ReconcilePayment",
+                    "namespace": "App\\Jobs",
+                    "queue": null,
+                    "connection": null,
+                    "tries": null,
+                    "timeout": 90,
+                    "backoff": [],
+                    "unique": true,
+                    "uniqueness": "unique",
+                    "batch": false,
+                    "queued": true,
+                    "abstract": false,
+                    "chain": [],
+                    "chains": [
+                        {
+                            "jobs": [
+                                "App\\Jobs\\SendOrderInvoice",
+                                "App\\Jobs\\ReconcilePayment"
+                            ],
+                            "origin": "App\\Services\\OrderService::place",
+                            "line": 40
+                        }
+                    ],
+                    "middleware": [],
+                    "methods": [
+                        "handle"
+                    ],
+                    "dispatched_by": [
+                        "App\\Services\\OrderService::place"
+                    ],
+                    "dispatch_sites": [],
+                    "referenced_only": false
+                },
+                "tags": [
+                    "queued",
+                    "unique"
+                ]
+            },
+            {
+                "id": "job::App\\Jobs\\SendOrderInvoice",
+                "type": "job",
+                "label": "SendOrderInvoice",
+                "group": "App\\Jobs",
+                "file": {
+                    "path": "app/Jobs/SendOrderInvoice.php",
+                    "absolute_path": "/demo/atlas-demo/app/Jobs/SendOrderInvoice.php",
+                    "type": "job",
+                    "line_start": 1,
+                    "line_end": null
+                },
+                "metadata": {
+                    "id": "job::App\\Jobs\\SendOrderInvoice",
+                    "fqcn": "App\\Jobs\\SendOrderInvoice",
+                    "name": "SendOrderInvoice",
+                    "namespace": "App\\Jobs",
+                    "queue": "invoices",
+                    "connection": null,
+                    "tries": 3,
+                    "timeout": null,
+                    "backoff": [
+                        10,
+                        60
+                    ],
+                    "unique": false,
+                    "uniqueness": null,
+                    "batch": true,
+                    "queued": true,
+                    "abstract": false,
+                    "chain": [
+                        "App\\Jobs\\ReconcilePayment"
+                    ],
+                    "chains": [
+                        {
+                            "jobs": [
+                                "App\\Jobs\\SendOrderInvoice",
+                                "App\\Jobs\\ReconcilePayment"
+                            ],
+                            "origin": "App\\Services\\OrderService::place",
+                            "line": 40
+                        }
+                    ],
+                    "middleware": [],
+                    "methods": [
+                        "handle"
+                    ],
+                    "dispatched_by": [
+                        "App\\Services\\OrderService::place"
+                    ],
+                    "dispatch_sites": [],
+                    "referenced_only": false
+                },
+                "tags": [
+                    "queued",
+                    "batchable"
+                ]
             }
         ],
         "edges": [
@@ -1209,8 +1330,8 @@
                         "create"
                     ],
                     "lines": [
-                        23,
-                        33
+                        26,
+                        36
                     ]
                 }
             },
@@ -1225,7 +1346,7 @@
                         "touch"
                     ],
                     "lines": [
-                        31
+                        34
                     ]
                 }
             },
@@ -1593,9 +1714,57 @@
                             "class": "App\\Services\\OrderService",
                             "method": "place",
                             "style": "helper",
-                            "line": 35
+                            "line": 38
                         }
                     ]
+                }
+            },
+            {
+                "id": "edge::dispatches::job::App\\Jobs\\SendOrderInvoice->event::App\\Events\\OrderConfirmed",
+                "source": "job::App\\Jobs\\SendOrderInvoice",
+                "target": "event::App\\Events\\OrderConfirmed",
+                "type": "dispatches",
+                "label": "handle()",
+                "metadata": {
+                    "methods": [
+                        "handle"
+                    ],
+                    "sites": [
+                        {
+                            "origin": "App\\Jobs\\SendOrderInvoice::handle",
+                            "class": "App\\Jobs\\SendOrderInvoice",
+                            "method": "handle",
+                            "style": "helper",
+                            "line": 27
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "edge::queues::service::App\\Services\\OrderService->job::App\\Jobs\\SendOrderInvoice",
+                "source": "service::App\\Services\\OrderService",
+                "target": "job::App\\Jobs\\SendOrderInvoice",
+                "type": "queues",
+                "label": "place()",
+                "metadata": {
+                    "methods": [
+                        "place"
+                    ],
+                    "styles": [
+                        "chain"
+                    ],
+                    "queued": true,
+                    "chain_head": true
+                }
+            },
+            {
+                "id": "edge::queues::job::App\\Jobs\\SendOrderInvoice->job::App\\Jobs\\ReconcilePayment",
+                "source": "job::App\\Jobs\\SendOrderInvoice",
+                "target": "job::App\\Jobs\\ReconcilePayment",
+                "type": "queues",
+                "label": "then",
+                "metadata": {
+                    "chained": true
                 }
             }
         ]
@@ -1622,7 +1791,7 @@
         "services": {
             "services": 1,
             "bindings": 1,
-            "call_sites": 3,
+            "call_sites": 4,
             "files_analyzed": 2,
             "files_skipped": 0
         },
@@ -1645,12 +1814,26 @@
         "events": {
             "events": 2,
             "listeners": 2,
-            "dispatch_sites": 2,
+            "dispatch_sites": 3,
             "events_dispatched": 2,
             "events_without_listeners": 1,
             "listeners_unwired": 0,
             "broadcast_events": 1,
-            "files_analyzed": 14,
+            "files_analyzed": 16,
+            "files_skipped": 0
+        },
+        "jobs": {
+            "jobs": 2,
+            "queued_jobs": 2,
+            "dispatch_sites": 0,
+            "jobs_dispatched": 2,
+            "jobs_never_dispatched": 0,
+            "queued_in_name_only": 0,
+            "unique_jobs": 1,
+            "batchable_jobs": 1,
+            "chains": 1,
+            "batches": 0,
+            "files_analyzed": 16,
             "files_skipped": 0
         }
     },

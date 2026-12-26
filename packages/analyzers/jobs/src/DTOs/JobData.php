@@ -73,7 +73,11 @@ final readonly class JobData
 
     public function dispatched(): bool
     {
-        return $this->dispatchSites !== [];
+        // A chained job has no dispatch call site of its own — the chain
+        // puts it on the queue — so counting only call sites reported
+        // every chained job as never dispatched while the graph showed an
+        // edge queueing it.
+        return $this->dispatchSites !== [] || $this->chains !== [];
     }
 
     /**
@@ -85,7 +89,16 @@ final readonly class JobData
      */
     public function queuedInNameOnly(): bool
     {
-        if (!$this->queued || !$this->dispatched()) {
+        // Guarded on the call sites themselves, not on dispatched():
+        // that also counts chain membership now, and with no call sites
+        // the loop below is vacuously true — which reported every
+        // chain-only job as queued in name alone.
+        if (!$this->queued || $this->dispatchSites === []) {
+            return false;
+        }
+
+        // A chain puts the job on the queue, so one is enough to settle it.
+        if ($this->chains !== []) {
             return false;
         }
 
@@ -109,6 +122,13 @@ final readonly class JobData
 
         foreach ($this->dispatchSites as $site) {
             $origins[$site->origin()] = true;
+        }
+
+        // Where a chain set the job in motion, the class that declared the
+        // chain is the origin — including for a job further down it, which
+        // a worker enqueues but that class put in the run.
+        foreach ($this->chains as $chain) {
+            $origins[$chain->origin()] = true;
         }
 
         return array_keys($origins);

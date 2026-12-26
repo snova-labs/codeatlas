@@ -118,6 +118,24 @@ describe('JobAnalyzer — job nodes', function (): void {
         expect(jobNode('App\\Jobs\\SettleOrder')?->tags())->not->toContain('until_processing');
     });
 
+    it('does not call a chained job never-dispatched', function (): void {
+        // ReleaseStock has no dispatch call of its own in the chain; the
+        // chain is what queues it. Counting only call sites tagged it
+        // never-dispatched while an edge in the same graph queued it.
+        $chained = jobNode('App\\Jobs\\ReleaseStock');
+
+        expect($chained?->tags())->not->toContain('never-dispatched');
+        expect($chained?->metadata()['dispatched_by'])
+            ->toContain('App\\Services\\OrderService::chained');
+    });
+
+    it('does not call a chained job queued-in-name-only', function (): void {
+        // A chain queues. With no dispatch call sites of its own, the
+        // "every dispatch runs inline" test is vacuously true, which
+        // claimed the opposite of what the graph showed.
+        expect(jobNode('App\\Jobs\\ReleaseStock')?->tags())->not->toContain('not-actually-queued');
+    });
+
     it('tags a job nothing dispatches', function (): void {
         // Either dead, or dispatched somewhere analysis cannot follow.
         expect(jobNode('App\\Jobs\\PruneLogs')?->tags())->toContain('never-dispatched');
@@ -128,7 +146,9 @@ describe('JobAnalyzer — job nodes', function (): void {
         // WarmCache is only ever dispatchSync'd, so its whole reason for
         // implementing ShouldQueue is defeated — invisible from the class.
         expect(jobNode('App\\Jobs\\WarmCache')?->tags())->toContain('not-actually-queued');
-        expect(jobAnalysis()->metadata['queued_in_name_only'])->toBe(2);
+        // Only WarmCache. ReleaseStock is dispatchAfterResponse'd too,
+        // but a chain also queues it, so it genuinely reaches a queue.
+        expect(jobAnalysis()->metadata['queued_in_name_only'])->toBe(1);
     });
 
     it('does not call a plain dispatchable class queued', function (): void {
@@ -152,6 +172,8 @@ describe('JobAnalyzer — job nodes', function (): void {
             'App\\Http\\Controllers\\OrderController::store',
             'App\\Services\\OrderService::place',
             'App\\Services\\OrderService::conditionally',
+            // Not a dispatch call: the Bus::chain that puts it in a run.
+            'App\\Services\\OrderService::chained',
         ]);
     });
 
