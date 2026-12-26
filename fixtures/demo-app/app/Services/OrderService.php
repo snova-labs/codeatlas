@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Events\OrderConfirmed;
 use App\Repositories\CustomerRepository;
 use App\Repositories\OrderRepository;
 
@@ -29,6 +30,10 @@ class OrderService
     {
         $this->customers->touch($attributes['customer_id']);
 
-        return $this->orders->create($attributes);
+        $order = $this->orders->create($attributes);
+
+        event(new OrderConfirmed($order));
+
+        return $order;
     }
 }

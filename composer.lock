@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cddb0d6acbfcc1f67dd34639a5e775b3",
+    "content-hash": "466cb1fa402cc5592a6d1dc68a3b4358",
     "packages": [],
     "packages-dev": [
         {
@@ -231,7 +231,7 @@
         },
         {
             "name": "codeatlas/analyzer-controllers",
-            "version": "dev-claude/model-analyzer",
+            "version": "dev-claude/event-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/controllers",
@@ -293,8 +293,71 @@
             }
         },
         {
+            "name": "codeatlas/analyzer-events",
+            "version": "dev-claude/event-analyzer",
+            "dist": {
+                "type": "path",
+                "url": "packages/analyzers/events",
+                "reference": "6436fc359689e1b170db4253c615800e3a10cacd"
+            },
+            "require": {
+                "codeatlas/contracts": "@dev",
+                "codeatlas/core": "@dev",
+                "php": "^8.3",
+                "psr/log": "^3.0"
+            },
+            "require-dev": {
+                "pestphp/pest": "^3.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "CodeAtlas\\Analyzers\\Events\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "CodeAtlas\\Analyzers\\Events\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jay Patel",
+                    "email": "novaprime-code@users.noreply.github.com",
+                    "homepage": "https://github.com/novaprime-code",
+                    "role": "Core Contributors"
+                },
+                {
+                    "name": "Ishwari Raut",
+                    "email": "snova-code@users.noreply.github.com",
+                    "homepage": "https://github.com/snova-code",
+                    "role": "Core Contributors"
+                }
+            ],
+            "description": "CodeAtlas event analyzer — extracts event classes, their listeners, and where each event is dispatched, from Laravel applications.",
+            "keywords": [
+                "ast",
+                "codeatlas",
+                "events",
+                "laravel",
+                "static-analysis",
+                "visualization"
+            ],
+            "support": {
+                "issues": "https://github.com/snova-labs/codeatlas/issues",
+                "source": "https://github.com/snova-labs/codeatlas"
+            },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "codeatlas/analyzer-middleware",
-            "version": "dev-claude/model-analyzer",
+            "version": "dev-claude/event-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/middleware",
@@ -355,11 +418,11 @@
         },
         {
             "name": "codeatlas/analyzer-models",
-            "version": "dev-claude/model-analyzer",
+            "version": "dev-claude/event-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/models",
-                "reference": "cb7d8f23be31984997f9d850c05d3a8df5d35802"
+                "reference": "b64f1e39b4bab338b738c25f367e147708f5bb98"
             },
             "require": {
                 "codeatlas/contracts": "@dev",
@@ -419,7 +482,7 @@
         },
         {
             "name": "codeatlas/analyzer-repositories",
-            "version": "dev-claude/model-analyzer",
+            "version": "dev-claude/event-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/repositories",
@@ -550,7 +613,7 @@
         },
         {
             "name": "codeatlas/analyzer-services",
-            "version": "dev-claude/model-analyzer",
+            "version": "dev-claude/event-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/services",
@@ -11137,6 +11200,7 @@
     "minimum-stability": "dev",
     "stability-flags": {
         "codeatlas/analyzer-controllers": 20,
+        "codeatlas/analyzer-events": 20,
         "codeatlas/analyzer-middleware": 20,
         "codeatlas/analyzer-models": 20,
         "codeatlas/analyzer-repositories": 20,

@@ -7,6 +7,8 @@ import { synthesizeNode } from '../../lib/graph-layout';
 import { Row } from './primitives';
 import { ControllerView } from './views/ControllerView';
 import { MiddlewareView } from './views/MiddlewareView';
+import { EventView } from './views/EventView';
+import { ListenerView } from './views/ListenerView';
 import { ModelView } from './views/ModelView';
 import { RepositoryView } from './views/RepositoryView';
 import { RouteView } from './views/RouteView';
@@ -14,6 +16,8 @@ import { ServiceView } from './views/ServiceView';
 import {
   isControllerMetadata,
   isMiddlewareMetadata,
+  isEventMetadata,
+  isListenerMetadata,
   isModelMetadata,
   isRepositoryMetadata,
   isRouteMetadata,
@@ -62,6 +66,16 @@ function TypedView({ node }: { node: AnalysisNode }): React.JSX.Element {
     case 'model':
       if (isModelMetadata(meta)) {
         return <ModelView meta={meta} />;
+      }
+      break;
+    case 'event':
+      if (isEventMetadata(meta)) {
+        return <EventView meta={meta} />;
+      }
+      break;
+    case 'listener':
+      if (isListenerMetadata(meta)) {
+        return <ListenerView meta={meta} />;
       }
       break;
     default:

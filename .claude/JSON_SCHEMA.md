@@ -483,6 +483,10 @@ cannot type, contributes nothing to either field rather than a guess.
 
 ### Events Result
 
+The `listeners[].source`, `dispatch_sites`, `namespace`, `abstract`,
+`interfaces` and `traits` fields were added when the analyzer shipped in
+v0.4.0; everything that was already specified is unchanged.
+
 ```json
 {
     "events": [
@@ -490,15 +494,27 @@ cannot type, contributes nothing to either field rather than a guess.
             "id": "event::App\\Events\\UserRegistered",
             "fqcn": "App\\Events\\UserRegistered",
             "name": "UserRegistered",
+            "namespace": "App\\Events",
             "listeners": [
                 {
                     "fqcn": "App\\Listeners\\SendWelcomeEmail",
+                    "name": "SendWelcomeEmail",
                     "queued": true,
                     "queue": "emails",
-                    "connection": "redis"
+                    "connection": "redis",
+                    "source": "declared"
                 }
             ],
             "dispatched_by": ["App\\Services\\UserService::createUser"],
+            "dispatch_sites": [
+                {
+                    "origin": "App\\Services\\UserService::createUser",
+                    "class": "App\\Services\\UserService",
+                    "method": "createUser",
+                    "style": "helper",
+                    "line": 42
+                }
+            ],
             "properties": [
                 {
                     "name": "user",
@@ -506,15 +522,87 @@ cannot type, contributes nothing to either field rather than a guess.
                 }
             ],
             "implements_should_broadcast": false,
+            "abstract": false,
+            "interfaces": [],
+            "traits": [],
             "file": {
                 "path": "app/Events/UserRegistered.php",
                 "line_start": 8,
                 "line_end": 25
             }
         }
+    ],
+    "listeners": [
+        {
+            "id": "listener::App\\Listeners\\SendWelcomeEmail",
+            "fqcn": "App\\Listeners\\SendWelcomeEmail",
+            "name": "SendWelcomeEmail",
+            "namespace": "App\\Listeners",
+            "handles": "App\\Events\\UserRegistered",
+            "source": "declared",
+            "queued": true,
+            "queue": "emails",
+            "connection": "redis",
+            "abstract": false,
+            "methods": ["handle", "failed"],
+            "file": {
+                "path": "app/Listeners/SendWelcomeEmail.php",
+                "line_start": 10,
+                "line_end": 30
+            }
+        }
     ]
 }
 ```
+
+#### `source` — how a listener was paired to its event
+
+Nothing in PHP states the pairing uniformly, so the analyzer reports how
+it learned of each one rather than flattening three different kinds of
+knowledge into one claim. `null` means nothing in the project pairs the
+listener at all.
+
+| Value       | Read from                                        | Strength                                                              |
+| ----------- | ------------------------------------------------ | --------------------------------------------------------------------- |
+| `declared`  | a provider's `$listen` array                      | Stated outright; both sides named.                                     |
+| `type_hint` | the `handle()` parameter type                     | Inferred. Relies on auto-discovery, which a project can switch off.     |
+| `runtime`   | an `Event::listen()` call                         | Inferred. Only the line that runs decides it.                           |
+
+When more than one source names the same pairing, the strongest wins, in
+that order. A listener paired by anything but `declared` carries the
+`listener-inferred` tag, and the UI labels it "(inferred)".
+
+#### `dispatch_sites[].style` — how an event is dispatched
+
+| Value               | Form                                              |
+| ------------------- | ------------------------------------------------- |
+| `helper`            | `event(new OrderPlaced($order))`                  |
+| `static`            | `OrderPlaced::dispatch($order)`                   |
+| `facade`            | `Event::dispatch(new OrderPlaced($order))`        |
+| `instance`          | `$dispatcher->dispatch(new OrderPlaced($order))`  |
+| `model_declaration` | `$dispatchesEvents = ['created' => …]` on a model |
+
+`model_declaration` is the one that is not a call site: Laravel fires it,
+so the model really does dispatch the event, and omitting it would report
+such an event as never dispatched. Its `method` names the Eloquent hook —
+`created`, `updated`, `deleted` — because no method exists to name.
+
+Dispatches whose event cannot be named without executing the application,
+such as `$dispatcher->dispatch($event)` with a variable, are reported as
+nothing rather than guessed at.
+
+#### Edges
+
+`listens_to` runs **listener → event**, as fixed above. `dispatches` runs
+**dispatcher → event**, one edge per dispatching class rather than per
+call site: `Edge::make` derives an edge's ID from source, target and type,
+so two edges between the same pair would collapse into one and lose a
+label. The per-site detail lives in `dispatch_sites`.
+
+The `dispatches` edge for a `model_declaration` belongs to the **model
+analyzer**, which emits it from the same declaration; the event analyzer
+reads it for `dispatched_by` and emits no edge, so the two packages never
+write the same source→target→type.
 
 ### Jobs Result
 

@@ -27,9 +27,11 @@ describe('Sidebar', () => {
   it('groups nodes by type with counts', () => {
     render(<Sidebar />);
 
-    expect(screen.getByText('routes')).toBeInTheDocument();
-    expect(screen.getByText('controllers')).toBeInTheDocument();
-    expect(screen.getByText('middlewares')).toBeInTheDocument();
+    // The label is now correct in the DOM rather than lowercase text
+    // that CSS capitalizes, and "middlewares" was never a word.
+    expect(screen.getByText('Routes')).toBeInTheDocument();
+    expect(screen.getByText('Controllers')).toBeInTheDocument();
+    expect(screen.getByText('Middleware')).toBeInTheDocument();
     // 3 routes and 3 controllers
     expect(screen.getAllByText('3').length).toBeGreaterThanOrEqual(2);
   });
@@ -62,7 +64,7 @@ describe('Sidebar', () => {
   it('collapses a section on header click', () => {
     render(<Sidebar />);
 
-    fireEvent.click(screen.getByText('routes'));
+    fireEvent.click(screen.getByText('Routes'));
 
     expect(screen.queryByText('GET /orders')).not.toBeInTheDocument();
   });

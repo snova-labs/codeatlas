@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useAnalysisStore } from '../../stores/analysisStore';
 import { useGraphStore } from '../../stores/graphStore';
 import { nodeColor } from '../../lib/node-colors';
+import { plural } from '../../lib/plurals';
 import type { AnalysisNode, NodeType } from '../../types/analysis';
 
 /**
@@ -78,7 +79,7 @@ export function Sidebar(): React.JSX.Element {
                   className="inline-block h-2 w-2 rounded-full"
                   style={{ backgroundColor: nodeColor(type) }}
                 />
-                <span className="capitalize">{type.replaceAll('_', ' ')}s</span>
+                <span>{plural(type)}</span>
                 <span className="ml-auto rounded bg-atlas-bg-tertiary px-1.5 text-xs text-atlas-text-muted">
                   {nodes.length}
                 </span>

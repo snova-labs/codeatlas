@@ -463,3 +463,70 @@ was half the problem. The other half was fit-to-view itself.
 - At 0.2 chain padding the framing cut-off sits near 830px of chain, so
   most multi-node chains centre rather than frame. Worth revisiting with
   real-world graphs rather than tuning against one demo app.
+
+---
+
+## Sprint 7.2 — Event analyzer (v0.4.0) ✅
+
+`codeatlas/analyzer-events`, the seventh analyzer, on branch
+`claude/event-analyzer`. The sprint that empties the UI's placeholder list.
+
+**Shipped**
+
+- Two enums (`ListenerSource`, `DispatchStyle`), three DTOs (`EventData`,
+  `ListenerData`, `DispatchSite`), five extractors (`EventExtractor`,
+  `ListenerExtractor`, `RegistrationExtractor`, `DispatchExtractor`,
+  `ModelDispatchExtractor`) and `EventAnalyzer`.
+- Registered in all five gates **before the first test was written**, with
+  `CodeAtlasFactoryTest` naming all seven analyzers rather than counting
+  them — a count is satisfied by any seven plugins, which is how the v0.2.0
+  registration gap survived a whole release.
+- 90 tests in the package; **639 backend / 155 frontend repo-wide**.
+- `EventView` and `ListenerView` in the inspector, with provenance shown as
+  provenance.
+- `### Events Result` in `JSON_SCHEMA.md` extended to document `source`,
+  `dispatch_sites`, the listeners array, and who owns which edge.
+
+**The decision worth remembering**
+
+`listens_to` is emitted **listener → event** because `JSON_SCHEMA.md:147`
+fixes that direction. Under the structural layout this places listeners in
+the left-most layer, beside routes — an `EdgeType::Triggers` pointing the
+other way would read better on the canvas, and was rejected: the
+constitution's declared contract wins over a layout preference. Worth
+revisiting as a schema change, not as a silent divergence.
+
+**Found while verifying**
+
+- An event dispatched only through a model's `$dispatchesEvents` was tagged
+  `never-dispatched` while the graph beside it showed the model dispatching
+  it. The tag counted call sites; Laravel fires that declaration itself.
+  Fixed by reading the declaration — and by leaving the **edge** to the
+  model analyzer, since `Edge::make` keys on source+target+type and two
+  analyzers emitting it would collapse to one edge and lose a label.
+- `ModelDispatchExtractor` resolved an already-resolved class name twice,
+  inventing `App\Models\App\Events\OrderPlaced`. Caught by reading the
+  generated fixture, not by a test; a regression test now covers it.
+- Three of this sprint's own tests were wrong rather than the code: a file
+  count that predated a fixture addition, a dispatcher asserted as the
+  service when the demo app dispatches from the model, and a join test that
+  collected listeners and never asserted on them. The last was fixed by
+  giving the demo app listeners, which the UI needed anyway.
+- The sidebar appended a bare "s" to twenty-five node types: Factorys,
+  Repositorys, Policys, and "middlewares" for a word that is already
+  plural. Fixed in `src/lib/plurals.ts` so the remaining analyzers inherit
+  it.
+
+**Known gaps — carried forward**
+
+- **Prettier has never run on TypeScript.** `lint-staged` formats
+  `*.{json,md,yml,yaml}` but gives `*.{ts,tsx}` only `eslint --fix`, and CI
+  does not check formatting either, so `.prettierrc` has been declared and
+  unenforced since the repo was set up. 15 files fail `prettier --check`,
+  all of them predating this sprint. Not bundled here: a 15-file reformat
+  would bury an analyzer review. Worth one commit of its own, plus the
+  `lint-staged` glob and a CI step.
+- `event::` is resolved, but `job::`, `policy::`, `command::` and the rest
+  are not yet emitted by any analyzer — they simply have no edges pointing
+  at them yet, so the graph is whole today and will need re-checking as
+  each analyzer lands.
