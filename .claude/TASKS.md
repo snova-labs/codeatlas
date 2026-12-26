@@ -368,15 +368,14 @@ services and repositories have emitted since v0.2.0 are real nodes.
 
 **Known gaps — carried forward, worth acting on**
 
-- **The graph canvas is close to unreadable.** Measured in the built app:
-  the laid-out graph fills **13% of the canvas height** (906×121 in a
-  1040×956 pane) and node labels are illegible at fit-to-view zoom. The
-  columnar layout gives every node type its own column, so each analyzer
-  added makes the graph wider and shorter — nine columns today. This was
-  noted in v0.3.0 as "reads small"; at six analyzers it is a usability
-  problem, not a nicety. **Recommend pulling force-directed layout forward
-  from v0.7**, or giving the layout a bounded number of role-based lanes
-  rather than one column per type.
+- ~~**The graph canvas is close to unreadable.**~~ **Closed in Sprint 7.1.**
+  Measured before: the graph filled 13% of the canvas height and labels
+  rendered at 5.9px. Measured after: 0.75 zoom, 10.5px labels, seven
+  columns instead of nine, and every node still visible when selected.
+  Force-directed layout was _not_ pulled forward from v0.7 — the diagnosis
+  that layout alone was the problem turned out to be wrong. Seven layers of
+  240px nodes cannot be both complete and legible in half the width, so no
+  layout fixes fit-to-view; what fixed it was declining to fit.
 - **A service depending on a bound interface produces no edge.** In the
   demo app, `OrderService` taking an `OrderRepositoryInterface` that a
   provider binds to `OrderRepository` yields nothing: the service analyzer
@@ -396,3 +395,71 @@ services and repositories have emitted since v0.2.0 are real nodes.
 - Phase 7's database/migration analyzer (tables, columns, indexes, foreign
   keys). The model analyzer reports the table a model maps to; the schema
   behind it is a separate package.
+
+## Sprint 7.1 — Graph layout (v0.4.0) ✅
+
+Closes the usability gap escalated at the end of Sprint 7.0.
+
+**The diagnosis that was wrong.** Sprint 7.0 recommended pulling
+force-directed layout forward from v0.7, on the reading that the layout was
+making the graph unreadable. Measuring first showed otherwise: the graph is
+2160px of layout in a ~1040px pane, so _any_ layout that shows seven layers
+of 240px nodes fits at ~0.42 and renders 14px labels at six pixels. Layout
+was half the problem. The other half was fit-to-view itself.
+
+**What shipped**
+
+- `apps/web/src/lib/layered-layout.ts` — layered (Sugiyama-style)
+  placement: cycle-breaking by DFS back edge, longest-path layering,
+  barycentre ordering within layers. Columns now come from the graph, so
+  siblings stack vertically and an analyzer widens the canvas only when it
+  deepens the architecture. Nine columns → seven.
+- `apps/web/src/lib/viewport.ts` — `boundsOf`, `fitZoom`, `initialViewport`.
+  The opening view is computed, not fitted: clamped at 0.75 zoom and
+  anchored to the leading edge, so an overflowing graph opens on the routes
+  rather than the middle of a call path.
+- Selection framing falls back to centring the selected node when its chain
+  is too wide to frame legibly — previously the chain's bounding box was
+  centred and a selection at either end could be scrolled off-screen.
+
+**Measured, before → after**
+
+|                                | before         | after   |
+| ------------------------------ | -------------- | ------- |
+| opening zoom                   | 0.42           | 0.75    |
+| label size at that zoom        | 5.9px          | 10.5px  |
+| columns                        | 9              | 7       |
+| selected nodes left off-screen | 3 of 3 sampled | 0 of 18 |
+
+**Decisions**
+
+- Layered layout rather than force-directed. Deterministic (the repo
+  already asserts layout determinism), no dependency, and it reflects the
+  pipeline's left-to-right reading. Force-directed stays scheduled for v0.7
+  as an alternative view, not as the fix for this.
+- Hierarchy edges are _not_ excluded from layering. A trait or interface is
+  a real downstream reference, and hanging them to the right reads fine.
+- Isolated nodes are placed by their type's pipeline position rather than
+  at layer 0, where an orphan would read as an entry point.
+- `ReactFlow`'s own `fitView` prop is deliberately unset: it runs after the
+  effect and would silently win. Commented at the call site.
+
+**Found while verifying**
+
+- The opening viewport was recomputed on every selection, because chain
+  highlighting rebuilds every node object and the effect keyed on those.
+  Selecting anything snapped the view back. Keyed on the laid-out graph now.
+- Two of this sprint's own tests passed against deliberately broken code.
+  Mutation checks caught both: a dead self-loop guard (`breakCycles`
+  already drops it) and a test whose name claimed longest-path layering but
+  that shortest-path also satisfied. The dead branch was removed and a
+  no-edge-points-backwards invariant added over several graph shapes.
+
+**Known gaps — carried forward**
+
+- The canvas still has large empty vertical margins, because a shallow,
+  wide pipeline leaves the short axis unused. Harmless, but a layout that
+  wrapped wide layers could use it.
+- At 0.2 chain padding the framing cut-off sits near 830px of chain, so
+  most multi-node chains centre rather than frame. Worth revisiting with
+  real-world graphs rather than tuning against one demo app.
