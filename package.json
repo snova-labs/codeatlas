@@ -2,7 +2,7 @@
   "name": "codeatlas-monorepo",
   "version": "0.0.1",
   "private": true,
-  "description": "CodeAtlas — Visual Architecture Explorer",
+  "description": "CodeAtlas \u2014 Visual Architecture Explorer",
   "author": "Snova Labs",
   "license": "MIT",
   "packageManager": "pnpm@9.15.0",
@@ -30,7 +30,11 @@
       "./vendor/bin/pint"
     ],
     "*.{ts,tsx}": [
+      "pnpm --filter @codeatlas/web exec prettier --write",
       "pnpm --filter @codeatlas/web exec eslint --fix"
+    ],
+    "*.css": [
+      "pnpm --filter @codeatlas/web exec prettier --write"
     ],
     "*.{json,md,yml,yaml}": [
       "pnpm --filter @codeatlas/web exec prettier --write"
