@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use CodeAtlas\Analyzers\Jobs\Enums\DispatchStyle;
 use CodeAtlas\Analyzers\Jobs\JobAnalyzer;
 use CodeAtlas\Contracts\Enums\EdgeType;
 use CodeAtlas\Contracts\Enums\NodeType;
@@ -168,6 +169,53 @@ describe('JobAnalyzer — job nodes', function (): void {
         foreach (jobAnalysis()->nodes as $node) {
             expect($node->id())->not->toContain('App\\Listeners\\App\\Jobs');
             expect($node->id())->not->toContain('Services\\App\\Jobs');
+        }
+    });
+});
+
+describe('JobAnalyzer — the JSON contract', function (): void {
+    it('emits exactly the fields JSON_SCHEMA.md documents', function (): void {
+        // Rule 4: the schema is the contract with the UI. Adding a field
+        // without documenting it, or documenting one that is never
+        // emitted, should fail here rather than at the frontend.
+        $schema = file_get_contents(dirname(__DIR__, 4) . '/../.claude/JSON_SCHEMA.md');
+        assert(is_string($schema));
+
+        $start = strpos($schema, '### Jobs Result');
+        $end = strpos($schema, '#### Job fields');
+        expect($start)->not->toBeFalse();
+        expect($end)->not->toBeFalse();
+
+        preg_match_all('/^ {12}"(\w+)":/m', substr($schema, (int) $start, (int) $end - (int) $start), $matches);
+        $documented = $matches[1];
+        sort($documented);
+
+        $emitted = array_keys(jobNode('App\\Jobs\\SendInvoice')?->metadata() ?? []);
+        // `file` is carried on the node rather than in its metadata, as in
+        // every other analyzer's section.
+        $emitted[] = 'file';
+        sort($emitted);
+
+        expect($documented)->not->toBeEmpty();
+        expect($emitted)->toBe($documented);
+    });
+
+    it('gives every dispatch style a row in the styles table', function (): void {
+        // Scoped to the table, not the whole document: a style named only
+        // in passing prose would otherwise count as documented, and the
+        // table is where a reader looks up whether a style queues.
+        $schema = file_get_contents(dirname(__DIR__, 4) . '/../.claude/JSON_SCHEMA.md');
+        assert(is_string($schema));
+
+        $start = strpos($schema, '#### Dispatch styles');
+        $end = strpos($schema, '#### Job edges');
+        expect($start)->not->toBeFalse();
+        expect($end)->not->toBeFalse();
+
+        $table = substr($schema, (int) $start, (int) $end - (int) $start);
+
+        foreach (DispatchStyle::cases() as $style) {
+            expect($table)->toContain('| `' . $style->value . '`');
         }
     });
 });

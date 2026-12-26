@@ -562,11 +562,11 @@ it learned of each one rather than flattening three different kinds of
 knowledge into one claim. `null` means nothing in the project pairs the
 listener at all.
 
-| Value       | Read from                                        | Strength                                                              |
-| ----------- | ------------------------------------------------ | --------------------------------------------------------------------- |
-| `declared`  | a provider's `$listen` array                      | Stated outright; both sides named.                                     |
-| `type_hint` | the `handle()` parameter type                     | Inferred. Relies on auto-discovery, which a project can switch off.     |
-| `runtime`   | an `Event::listen()` call                         | Inferred. Only the line that runs decides it.                           |
+| Value       | Read from                     | Strength                                                            |
+| ----------- | ----------------------------- | ------------------------------------------------------------------- |
+| `declared`  | a provider's `$listen` array  | Stated outright; both sides named.                                  |
+| `type_hint` | the `handle()` parameter type | Inferred. Relies on auto-discovery, which a project can switch off. |
+| `runtime`   | an `Event::listen()` call     | Inferred. Only the line that runs decides it.                       |
 
 When more than one source names the same pairing, the strongest wins, in
 that order. A listener paired by anything but `declared` carries the
@@ -610,21 +610,47 @@ write the same source→target→type.
 {
     "jobs": [
         {
-            "id": "job::App\\Jobs\\SendWelcomeEmail",
-            "fqcn": "App\\Jobs\\SendWelcomeEmail",
-            "name": "SendWelcomeEmail",
-            "queue": "emails",
+            "id": "job::App\\Jobs\\SendInvoice",
+            "fqcn": "App\\Jobs\\SendInvoice",
+            "name": "SendInvoice",
+            "namespace": "App\\Jobs",
+            "queue": "invoices",
             "connection": "redis",
-            "tries": 3,
-            "timeout": 60,
+            "tries": 5,
+            "timeout": 120,
             "backoff": [10, 30, 60],
-            "unique": false,
-            "batch": false,
-            "chain": [],
-            "middleware": [],
-            "dispatched_by": ["App\\Listeners\\SendWelcomeEmailListener"],
+            "unique": true,
+            "uniqueness": "until_processing",
+            "batch": true,
+            "queued": true,
+            "abstract": false,
+            "chain": ["App\\Jobs\\SettleOrder"],
+            "chains": [
+                {
+                    "jobs": [
+                        "App\\Jobs\\SendInvoice",
+                        "App\\Jobs\\SettleOrder"
+                    ],
+                    "origin": "App\\Services\\OrderService::chained",
+                    "line": 42
+                }
+            ],
+            "middleware": ["Illuminate\\Queue\\Middleware\\RateLimited"],
+            "methods": ["handle", "failed"],
+            "dispatched_by": ["App\\Http\\Controllers\\OrderController::store"],
+            "dispatch_sites": [
+                {
+                    "class": "App\\Http\\Controllers\\OrderController",
+                    "method": "store",
+                    "origin": "App\\Http\\Controllers\\OrderController::store",
+                    "style": "static",
+                    "delayed": false,
+                    "line": 18
+                }
+            ],
+            "referenced_only": false,
             "file": {
-                "path": "app/Jobs/SendWelcomeEmail.php",
+                "path": "app/Jobs/SendInvoice.php",
                 "line_start": 10,
                 "line_end": 45
             }
@@ -632,6 +658,55 @@ write the same source→target→type.
     ]
 }
 ```
+
+#### Job fields
+
+| Field             | Type           | Meaning                                                                                                                                                 |
+| ----------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `queue`           | `string\|null` | `$queue`, or null when undeclared. Laravel's default lives in config, which static analysis cannot see — null means "not stated here", never "default". |
+| `connection`      | `string\|null` | `$connection`, same rule.                                                                                                                               |
+| `tries`           | `int\|null`    | `$tries`, read as a number. A literal `3` and the string `"3"` are different values, and only the first is a `tries`.                                   |
+| `timeout`         | `int\|null`    | `$timeout`, in seconds.                                                                                                                                 |
+| `backoff`         | `int[]`        | `$backoff`. Laravel accepts `15` and `[15]` alike; both are reported as a list. `[]` means undeclared.                                                  |
+| `queued`          | `bool`         | Implements `ShouldQueue`.                                                                                                                               |
+| `unique`          | `bool`         | Implements either uniqueness contract.                                                                                                                  |
+| `uniqueness`      | `string\|null` | `unique` or `until_processing`. The distinction decides whether a crashed worker blocks the job forever, so it is not flattened into `unique`.          |
+| `batch`           | `bool`         | Uses the `Batchable` trait.                                                                                                                             |
+| `abstract`        | `bool`         | An abstract base job, never dispatched directly.                                                                                                        |
+| `chain`           | `string[]`     | The jobs that run after this one, across every chain it appears in.                                                                                     |
+| `chains`          | `object[]`     | Each chain in full, in declared order, with where it was declared.                                                                                      |
+| `middleware`      | `string[]`     | Classes returned by `middleware()`. A dynamically built list reports `[]` rather than a partial reading.                                                |
+| `dispatched_by`   | `string[]`     | Deduped `Class::method` origins, in first-seen order.                                                                                                   |
+| `dispatch_sites`  | `object[]`     | Every call site, with its style and whether a `delay()` was chained.                                                                                    |
+| `referenced_only` | `bool`         | True for a job named by a dispatch or a chain whose class is not in the scanned source — a package's job, or one outside `app/Jobs`.                    |
+
+#### Dispatch styles
+
+`style` records how the job was dispatched, because it decides whether the job
+queues at all.
+
+| Style            | Source                                            | Queues |
+| ---------------- | ------------------------------------------------- | ------ |
+| `helper`         | `dispatch(new Job)`                               | yes    |
+| `static`         | `Job::dispatch()`, `dispatchIf`, `dispatchUnless` | yes    |
+| `facade`         | `Bus::dispatch(new Job)`                          | yes    |
+| `instance`       | `$this->bus->dispatch(new Job)`                   | yes    |
+| `chain`          | `Bus::chain([...])`                               | yes    |
+| `batch`          | `Bus::batch([...])`                               | yes    |
+| `sync`           | `dispatchSync`, `dispatch_sync`, `dispatchNow`    | no     |
+| `after_response` | `dispatchAfterResponse`                           | no     |
+
+A `ShouldQueue` job every one of whose dispatches is `sync` or
+`after_response` never reaches a queue, and is tagged `not-actually-queued`.
+
+#### Job edges
+
+One `queues` edge per dispatching class, not per call site: edge identity is
+source + target + type, so two edges between the same pair would collapse and
+lose a label. A chain additionally emits `queues` edges job → job for each
+link, labelled `then`, and one from the class that declared the chain to its
+head job — `Bus::chain([...])` is not a dispatch call, so without it the chain
+would float in the graph with nothing pointing into it.
 
 ### Middleware Result
 
