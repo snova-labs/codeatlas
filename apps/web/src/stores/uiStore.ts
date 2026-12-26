@@ -5,10 +5,13 @@ interface UiState {
   sidebarOpen: boolean;
   inspectorOpen: boolean;
   consoleOpen: boolean;
+  /** Dim everything off the selected node's dependency chain. */
+  chainHighlight: boolean;
   toggleTheme: () => void;
   toggleSidebar: () => void;
   toggleInspector: () => void;
   toggleConsole: () => void;
+  toggleChainHighlight: () => void;
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -16,6 +19,7 @@ export const useUiStore = create<UiState>((set) => ({
   sidebarOpen: true,
   inspectorOpen: true,
   consoleOpen: false,
+  chainHighlight: true,
   toggleTheme: () => {
     set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' }));
   },
@@ -27,5 +31,8 @@ export const useUiStore = create<UiState>((set) => ({
   },
   toggleConsole: () => {
     set((s) => ({ consoleOpen: !s.consoleOpen }));
+  },
+  toggleChainHighlight: () => {
+    set((s) => ({ chainHighlight: !s.chainHighlight }));
   },
 }));

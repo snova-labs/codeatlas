@@ -62,36 +62,36 @@ CodeAtlas\Exporters\*\       → packages/exporters/*/src/
 
 ## Composer Package Names
 
-| Package | Name |
-|---------|------|
-| Contracts | `codeatlas/contracts` |
-| Core | `codeatlas/core` |
-| Scanner | `codeatlas/scanner` |
-| Laravel Bridge | `codeatlas/laravel` |
-| Route Analyzer | `codeatlas/analyzer-routes` |
-| Controller Analyzer | `codeatlas/analyzer-controllers` |
-| Middleware Analyzer | `codeatlas/analyzer-middleware` |
-| Service Analyzer | `codeatlas/analyzer-services` |
-| Repository Analyzer | `codeatlas/analyzer-repositories` |
-| Model Analyzer | `codeatlas/analyzer-models` |
-| Event Analyzer | `codeatlas/analyzer-events` |
-| Job Analyzer | `codeatlas/analyzer-jobs` |
-| Policy Analyzer | `codeatlas/analyzer-policies` |
-| Schedule Analyzer | `codeatlas/analyzer-schedule` |
+| Package               | Name                               |
+| --------------------- | ---------------------------------- |
+| Contracts             | `codeatlas/contracts`              |
+| Core                  | `codeatlas/core`                   |
+| Scanner               | `codeatlas/scanner`                |
+| Laravel Bridge        | `codeatlas/laravel`                |
+| Route Analyzer        | `codeatlas/analyzer-routes`        |
+| Controller Analyzer   | `codeatlas/analyzer-controllers`   |
+| Middleware Analyzer   | `codeatlas/analyzer-middleware`    |
+| Service Analyzer      | `codeatlas/analyzer-services`      |
+| Repository Analyzer   | `codeatlas/analyzer-repositories`  |
+| Model Analyzer        | `codeatlas/analyzer-models`        |
+| Event Analyzer        | `codeatlas/analyzer-events`        |
+| Job Analyzer          | `codeatlas/analyzer-jobs`          |
+| Policy Analyzer       | `codeatlas/analyzer-policies`      |
+| Schedule Analyzer     | `codeatlas/analyzer-schedule`      |
 | Notification Analyzer | `codeatlas/analyzer-notifications` |
-| Cache Analyzer | `codeatlas/analyzer-cache` |
-| Dependency Analyzer | `codeatlas/analyzer-dependencies` |
-| JSON Exporter | `codeatlas/exporter-json` |
-| Mermaid Exporter | `codeatlas/exporter-mermaid` |
-| PlantUML Exporter | `codeatlas/exporter-plantuml` |
+| Cache Analyzer        | `codeatlas/analyzer-cache`         |
+| Dependency Analyzer   | `codeatlas/analyzer-dependencies`  |
+| JSON Exporter         | `codeatlas/exporter-json`          |
+| Mermaid Exporter      | `codeatlas/exporter-mermaid`       |
+| PlantUML Exporter     | `codeatlas/exporter-plantuml`      |
 
 ## NPM Package Names
 
-| Package | Name |
-|---------|------|
-| UI | `@codeatlas/ui` |
+| Package          | Name                          |
+| ---------------- | ----------------------------- |
+| UI               | `@codeatlas/ui`               |
 | React Flow Nodes | `@codeatlas/react-flow-nodes` |
-| Desktop | `@codeatlas/desktop` |
+| Desktop          | `@codeatlas/desktop`          |
 
 ## Non-Negotiable Rules
 
@@ -108,7 +108,10 @@ CodeAtlas\Exporters\*\       → packages/exporters/*/src/
 
 ## Current Phase
 
-> **Phase 0 — Infrastructure**
+> **Phase 6 — Services & Repositories (v0.3.0 "Depth")**
+> Shipped: v0.1.0 routes, v0.2.0 middleware + controllers, v0.3.0 services +
+> repositories. Five analyzers; `model::` endpoints are still synthesized
+> placeholders until the Phase 7 model analyzer.
 > See ROADMAP.md and TASKS.md for details.
 
 ## Related Documents

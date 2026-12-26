@@ -2,35 +2,99 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 import { Inspector } from './Inspector';
-import { parseAnalysisDocument } from '../../lib/analysis-loader';
 import { useAnalysisStore } from '../../stores/analysisStore';
 import { useGraphStore } from '../../stores/graphStore';
-import fixtureRaw from '../../fixtures/analysis.json?raw';
+import { document, edge, node } from '../../test-support/document';
 
-const doc = parseAnalysisDocument(fixtureRaw);
+const CONTROLLER = 'controller::App\\Http\\Controllers\\OrderController';
+const ROUTE = 'route::get::/orders';
+
+const doc = document({
+  nodes: [
+    node(CONTROLLER, {
+      metadata: {
+        fqcn: 'App\\Http\\Controllers\\OrderController',
+        name: 'OrderController',
+        namespace: 'App\\Http\\Controllers',
+        parent: 'App\\Http\\Controllers\\Controller',
+        interfaces: [],
+        traits: ['App\\Concerns\\Auditable', 'App\\Concerns\\HasApiResponse'],
+        abstract: false,
+        invokable: false,
+        dependencies: [
+          { fqcn: 'App\\Services\\OrderService', parameter: 'orderService', type: 'constructor' },
+        ],
+        methods: [
+          {
+            name: 'index',
+            visibility: 'public',
+            parameters: [
+              { name: 'request', type: 'Illuminate\\Http\\Request', nullable: false, default: null },
+            ],
+            return_type: 'Illuminate\\Http\\JsonResponse',
+            attributes: ['App\\Attributes\\Middleware'],
+            line_start: 20,
+            line_end: 24,
+          },
+          {
+            name: 'show',
+            visibility: 'public',
+            parameters: [
+              { name: 'request', type: 'Illuminate\\Http\\Request', nullable: false, default: null },
+              { name: 'id', type: 'int', nullable: false, default: null },
+              { name: 'format', type: '?string', nullable: true, default: "'json'" },
+            ],
+            return_type: 'Illuminate\\Http\\JsonResponse|string',
+            attributes: [],
+            line_start: 26,
+            line_end: 30,
+          },
+          {
+            name: 'guard',
+            visibility: 'protected',
+            parameters: [],
+            return_type: 'void',
+            attributes: [],
+            line_start: 32,
+            line_end: 34,
+          },
+        ],
+      },
+    }),
+    node(ROUTE, { label: 'GET /orders' }),
+    node('middleware::auth', {
+      metadata: {
+        alias: 'auth',
+        fqcn: 'App\\Http\\Middleware\\Authenticate',
+        parameters: [],
+        groups: [],
+        priority: null,
+        global: false,
+      },
+    }),
+  ],
+  edges: [edge(ROUTE, 'middleware::auth', 'uses_middleware')],
+});
 
 describe('Inspector — typed controller view', () => {
   beforeEach(() => {
     useAnalysisStore.setState({ document: doc, loadError: null });
-    useGraphStore.setState({
-      selectedNodeId: 'controller::App\\Http\\Controllers\\UserController',
-    });
+    useGraphStore.setState({ selectedNodeId: CONTROLLER });
   });
 
   it('shows identity, hierarchy, and traits', () => {
     render(<Inspector />);
 
-    expect(screen.getByText('App\\Http\\Controllers\\UserController')).toBeInTheDocument();
+    expect(screen.getByText('App\\Http\\Controllers\\OrderController')).toBeInTheDocument();
     expect(screen.getByText('Controller')).toBeInTheDocument();
-    expect(screen.getByText('Auditable')).toBeInTheDocument();
-    expect(screen.getByText('HasApiResponse')).toBeInTheDocument();
+    expect(screen.getByText('Auditable, HasApiResponse')).toBeInTheDocument();
   });
 
   it('lists constructor dependencies with parameter names', () => {
     render(<Inspector />);
 
-    expect(screen.getByText('$userService')).toBeInTheDocument();
-    expect(screen.getByText('UserService')).toBeInTheDocument();
+    expect(screen.getByText('$orderService')).toBeInTheDocument();
+    expect(screen.getByText('OrderService')).toBeInTheDocument();
   });
 
   it('renders method signatures with visibility and short types', () => {
@@ -70,6 +134,6 @@ describe('Inspector — typed middleware view', () => {
     render(<Inspector />);
 
     const connections = screen.getByLabelText('Connections');
-    expect(connections.textContent).toContain('route::get::/users');
+    expect(connections.textContent).toContain(ROUTE);
   });
 });

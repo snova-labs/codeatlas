@@ -7,7 +7,93 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet — next up: v0.3.0 (service + repository analyzers)._
+_Nothing yet — next up: v0.4.0 (model + event analyzers)._
+
+## [0.3.0] — 2026-12-25 — "Depth"
+
+The chain reaches the database. Two new analyzers — **services** and
+**repositories** — extend the graph past the controller, and the UI can trace a
+request from route to model in one view.
+
+### Added — Web UI (Sprint 6.3)
+
+- **Dependency chain highlighting**: selecting a node highlights the transitive
+  path through it in both directions — everything that reaches it and
+  everything it reaches — and dims the rest. Hierarchy edges (`extends`,
+  `implements`, `uses_trait`) are excluded from traversal, since sharing an
+  abstract base or a trait is not a dependency path; `includeHierarchy` opts
+  back in. Toggleable from the header
+- **Service inspector view**: container binding, hierarchy, constructor
+  dependencies, and methods with their resolved call sites
+- **Repository inspector view**: model and **inference provenance** — declared
+  sources render plainly, inferred ones are labelled and colored as such, and a
+  repository with no detectable model says so rather than showing a guess —
+  plus query methods and per-method query-builder chains
+- Inspector split into per-type views over shared primitives, dispatching on
+  node type rather than metadata shape
+- UI fixture regenerated from the five-analyzer backend (13 nodes, 16 edges)
+  via a committed, deterministic generator: `composer fixture:ui`
+- `test-support/document` builders, so UI behaviour tests state the graph they
+  need instead of asserting against whichever demo app was last analyzed
+
+### Added — Phase 6 Repository Analyzer (Sprint 6.2)
+
+- **RepositoryAnalyzer** (`CodeAtlas\Analyzers\Repositories`): repository
+  classes with their model, query methods, call sites, bindings, hierarchy, and
+  constructor dependencies
+- **Model inference with recorded provenance**: nothing in PHP declares which
+  model a repository is for, so it is inferred four ways — constructor
+  parameter, declared property, static call, return type — and which one was
+  used travels with the model into node metadata, edge metadata, a
+  `model-inferred` tag, and the edge label
+- **Query detection** via fluent call chains (`$this->model->newQuery()->where()
+->get()`), including `DB::` facade roots
+- **RepositoryAnalyzerPlugin** registered in `CodeAtlasFactory`
+
+### Added — Phase 6 Service Analyzer (Sprint 6.1)
+
+- **ServiceAnalyzer** (`CodeAtlas\Analyzers\Services`): service classes with
+  constructor dependencies, methods, hierarchy, and resolved call sites
+- **Container bindings** from service providers: `bind`, `singleton`, `scoped`,
+  `bindIf`, `singletonIf`, `instance`, including closure factories — a service
+  bound to an interface records the interface callers depend on
+- **Calls edges** from resolved call sites, one per target rather than one per
+  method, since edge identity is source + target + type and per-method edges
+  would silently collapse in the merged graph
+- **ServiceAnalyzerPlugin** registered in `CodeAtlasFactory`
+
+### Added — Core (Sprint 6.0–6.2)
+
+- **`CodeAtlas\Core\Ast`**: shared class-shape extraction (`ClassShape`,
+  `MethodShape`, `ParameterShape`, `DependencyShape`, `ClassShapeExtractor`,
+  `TypeRenderer`), call-site resolution (`CallSite`, `CallSiteExtractor`),
+  fluent chain reading (`CallChain`, `CallChainExtractor`), and class-pair
+  extraction (`ClassPairExtractor`). Analyzers may not import from one another,
+  and thirteen more are planned, so the generic half lives in core while each
+  analyzer keeps its own framework-specific vocabulary
+- **`NodeType::Interface`** and **`NodeType::Trait`** as first-class node types
+- `### Repositories Result` section added to `JSON_SCHEMA.md`
+
+### Fixed
+
+- **`analyzer-middleware` and `analyzer-controllers` were registered in none of
+  `phpstan.neon.dist`, `phpunit.xml.dist` or `split.yml`** — a standing
+  violation of the "PHPStan level max on every package" and "every package has
+  tests" rules. Registering them turned on 33 previously unrun tests
+- `CodeAtlasFactoryTest` now names the bundled analyzers instead of counting
+  them; a count is satisfied by any N plugins, which is how the gap above
+  survived a release
+- Controller analyzer: `metadata.controllers` counted every emitted node,
+  including the new interface and trait nodes, rather than controllers
+- `CallSiteExtractor` skips `self::`/`static::`/`parent::` on the written name;
+  resolving first produced `App\Services\self`, which no builtin check catches
+- Graph canvas: selecting a node framed the node rather than its chain, and the
+  minimap rendered as an unreadable grey block on the dark theme
+
+### Testing
+
+430 backend tests (910 assertions) across 10 packages; 70 frontend tests.
+PHPStan level max, Pint, ESLint and `tsc` clean.
 
 ## [0.2.0] — 2026-07-12 — "Connections"
 
@@ -55,7 +141,6 @@ _Nothing yet — next up: v0.3.0 (service + repository analyzers)._
 - UI test fixture is genuine PHP-pipeline output, not handwritten JSON
 - 26 Vitest tests (loader, layout, sidebar, inspector, load screen, app shell)
 
-
 ### Added — Phase 4 Laravel Bridge (Sprint 4.1)
 
 - **CodeAtlasFactory** (`CodeAtlas\Laravel`): framework-free composition root wiring container, parser, scanner, all bundled plugins, and a ready `PipelineRunner` — reusable by any future framework bundle or CLI binary
@@ -71,7 +156,6 @@ _Nothing yet — next up: v0.3.0 (service + repository analyzers)._
 - **PipelineRunner** now enriches the `ExportConfig` with project metadata (from the scanned `ProjectContext`) and elapsed duration before invoking exporters; caller-provided options win on conflict
 - **Container**: optional class-typed constructor parameters (e.g. `?Parser $parser = null`) now fall back to their default value when the type cannot be resolved, instead of throwing
 
-
 ### Added — Phase 3 JSON Exporter (Sprint 3.2)
 
 - **JsonExporter** (`CodeAtlas\Exporters\Json`): the canonical exporter producing the complete JSON_SCHEMA.md document — `$schema`, `version`, `project`, `analysis`, `graph`, `results`, `errors`
@@ -86,16 +170,21 @@ _Nothing yet — next up: v0.3.0 (service + repository analyzers)._
 **The backend pipeline is complete: Source → Scanner → AST → Analyzer → DTO → JSON.**
 
 ### Added — Phase 3 Route Analyzer (Sprint 3.1)
+
 - RouteAnalyzer with full group/resource/closure support, fault isolation, graph output
 
 ### Added — Phase 2 Scanner (Sprint 2.1)
+
 - Scanner, DirectoryWalker, FileClassifier, ComposerReader, FrameworkDetector
 
 ### Added — Phase 1 Core (Sprint 1.2)
+
 - Container, Config, EventBus, Logger, PhpParser, PluginLoader, PipelineRunner
 
 ### Added — Phase 1 Contracts (Sprint 1.1)
+
 - Interfaces, enums, graph primitives, value objects, exception hierarchy
 
 ### Added — Phase 0 Infrastructure (Sprint 0.1)
+
 - Monorepo scaffolding, tooling, CI, git hooks, project management setup

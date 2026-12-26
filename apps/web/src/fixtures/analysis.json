@@ -1,429 +1,715 @@
 {
-    "$schema": "https://codeatlas.dev/schema/v1/analysis.json",
-    "version": "1.0.0",
-    "project": {
-        "name": "demo/controllers-app",
-        "path": "/home/claude/codeatlas/packages/analyzers/controllers/tests/Fixtures/app-full",
-        "framework": "laravel",
-        "framework_version": "^11.0",
-        "php_version": "^8.3"
-    },
-    "analysis": {
-        "timestamp": "2026-07-12T22:49:19+00:00",
-        "duration_ms": 176,
-        "analyzers": [
-            "routes",
-            "middleware",
-            "controllers"
-        ]
-    },
-    "graph": {
-        "nodes": [
-            {
-                "id": "route::get::/users",
-                "type": "route",
-                "label": "GET /users",
-                "group": null,
-                "file": {
-                    "path": "routes/web.php",
-                    "absolute_path": "/home/claude/codeatlas/packages/analyzers/controllers/tests/Fixtures/app-full/routes/web.php",
-                    "type": "route",
-                    "line_start": 7,
-                    "line_end": null
-                },
-                "metadata": {
-                    "uri": "/users",
-                    "methods": [
-                        "GET"
-                    ],
-                    "name": null,
-                    "controller": "App\\Http\\Controllers\\UserController",
-                    "action": "index",
-                    "is_closure": false,
-                    "middleware": [
-                        "auth"
-                    ],
-                    "prefix": null,
-                    "domain": null,
-                    "where": {},
-                    "parameters": [],
-                    "line": 7
-                },
-                "tags": [
-                    "has-middleware"
-                ]
-            },
-            {
-                "id": "route::get::/users/{id}",
-                "type": "route",
-                "label": "GET /users/{id}",
-                "group": null,
-                "file": {
-                    "path": "routes/web.php",
-                    "absolute_path": "/home/claude/codeatlas/packages/analyzers/controllers/tests/Fixtures/app-full/routes/web.php",
-                    "type": "route",
-                    "line_start": 8,
-                    "line_end": null
-                },
-                "metadata": {
-                    "uri": "/users/{id}",
-                    "methods": [
-                        "GET"
-                    ],
-                    "name": null,
-                    "controller": "App\\Http\\Controllers\\UserController",
-                    "action": "show",
-                    "is_closure": false,
-                    "middleware": [],
-                    "prefix": null,
-                    "domain": null,
-                    "where": {},
-                    "parameters": [
-                        "id"
-                    ],
-                    "line": 8
-                },
-                "tags": []
-            },
-            {
-                "id": "route::get::/health",
-                "type": "route",
-                "label": "GET /health",
-                "group": null,
-                "file": {
-                    "path": "routes/web.php",
-                    "absolute_path": "/home/claude/codeatlas/packages/analyzers/controllers/tests/Fixtures/app-full/routes/web.php",
-                    "type": "route",
-                    "line_start": 9,
-                    "line_end": null
-                },
-                "metadata": {
-                    "uri": "/health",
-                    "methods": [
-                        "GET"
-                    ],
-                    "name": null,
-                    "controller": "App\\Http\\Controllers\\HealthController",
-                    "action": "__invoke",
-                    "is_closure": false,
-                    "middleware": [],
-                    "prefix": null,
-                    "domain": null,
-                    "where": {},
-                    "parameters": [],
-                    "line": 9
-                },
-                "tags": []
-            },
-            {
-                "id": "middleware::auth",
-                "type": "middleware",
-                "label": "auth",
-                "group": null,
-                "file": {
-                    "path": "app/Http/Middleware/Authenticate.php",
-                    "absolute_path": "/home/claude/codeatlas/packages/analyzers/controllers/tests/Fixtures/app-full/app/Http/Middleware/Authenticate.php",
-                    "type": "middleware",
-                    "line_start": 4,
-                    "line_end": null
-                },
-                "metadata": {
-                    "alias": "auth",
-                    "fqcn": "App\\Http\\Middleware\\Authenticate",
-                    "parameters": [],
-                    "groups": [],
-                    "priority": null,
-                    "global": false
-                },
-                "tags": [
-                    "aliased"
-                ]
-            },
-            {
-                "id": "controller::App\\Http\\Controllers\\HealthController",
-                "type": "controller",
-                "label": "HealthController",
-                "group": "App\\Http\\Controllers",
-                "file": {
-                    "path": "app/Http/Controllers/HealthController.php",
-                    "absolute_path": "/home/claude/codeatlas/packages/analyzers/controllers/tests/Fixtures/app-full/app/Http/Controllers/HealthController.php",
-                    "type": "controller",
-                    "line_start": 5,
-                    "line_end": null
-                },
-                "metadata": {
-                    "fqcn": "App\\Http\\Controllers\\HealthController",
-                    "name": "HealthController",
-                    "namespace": "App\\Http\\Controllers",
-                    "parent": "App\\Http\\Controllers\\Controller",
-                    "interfaces": [],
-                    "traits": [],
-                    "methods": [
-                        {
-                            "name": "__invoke",
-                            "visibility": "public",
-                            "parameters": [],
-                            "return_type": "string",
-                            "attributes": [],
-                            "line_start": 7,
-                            "line_end": 10
-                        }
-                    ],
-                    "dependencies": [],
-                    "abstract": false,
-                    "invokable": true
-                },
-                "tags": [
-                    "invokable"
-                ]
-            },
-            {
-                "id": "controller::App\\Http\\Controllers\\Controller",
-                "type": "controller",
-                "label": "Controller",
-                "group": "App\\Http\\Controllers",
-                "file": {
-                    "path": "app/Http/Controllers/Controller.php",
-                    "absolute_path": "/home/claude/codeatlas/packages/analyzers/controllers/tests/Fixtures/app-full/app/Http/Controllers/Controller.php",
-                    "type": "controller",
-                    "line_start": 5,
-                    "line_end": null
-                },
-                "metadata": {
-                    "fqcn": "App\\Http\\Controllers\\Controller",
-                    "name": "Controller",
-                    "namespace": "App\\Http\\Controllers",
-                    "parent": null,
-                    "interfaces": [],
-                    "traits": [],
-                    "methods": [
-                        {
-                            "name": "ok",
-                            "visibility": "protected",
-                            "parameters": [],
-                            "return_type": "string",
-                            "attributes": [],
-                            "line_start": 7,
-                            "line_end": 10
-                        }
-                    ],
-                    "dependencies": [],
-                    "abstract": true,
-                    "invokable": false
-                },
-                "tags": [
-                    "abstract"
-                ]
-            },
-            {
-                "id": "controller::App\\Http\\Controllers\\UserController",
-                "type": "controller",
-                "label": "UserController",
-                "group": "App\\Http\\Controllers",
-                "file": {
-                    "path": "app/Http/Controllers/UserController.php",
-                    "absolute_path": "/home/claude/codeatlas/packages/analyzers/controllers/tests/Fixtures/app-full/app/Http/Controllers/UserController.php",
-                    "type": "controller",
-                    "line_start": 13,
-                    "line_end": null
-                },
-                "metadata": {
-                    "fqcn": "App\\Http\\Controllers\\UserController",
-                    "name": "UserController",
-                    "namespace": "App\\Http\\Controllers",
-                    "parent": "App\\Http\\Controllers\\Controller",
-                    "interfaces": [
-                        "App\\Contracts\\Auditable"
-                    ],
-                    "traits": [
-                        "App\\Http\\Traits\\HasApiResponse"
-                    ],
-                    "methods": [
-                        {
-                            "name": "index",
-                            "visibility": "public",
-                            "parameters": [
-                                {
-                                    "name": "request",
-                                    "type": "Illuminate\\Http\\Request",
-                                    "nullable": false,
-                                    "default": null
-                                }
-                            ],
-                            "return_type": "Illuminate\\Http\\JsonResponse",
-                            "attributes": [],
-                            "line_start": 22,
-                            "line_end": 25
-                        },
-                        {
-                            "name": "show",
-                            "visibility": "public",
-                            "parameters": [
-                                {
-                                    "name": "request",
-                                    "type": "Illuminate\\Http\\Request",
-                                    "nullable": false,
-                                    "default": null
-                                },
-                                {
-                                    "name": "id",
-                                    "type": "int",
-                                    "nullable": false,
-                                    "default": null
-                                },
-                                {
-                                    "name": "format",
-                                    "type": "?string",
-                                    "nullable": true,
-                                    "default": "'json'"
-                                }
-                            ],
-                            "return_type": "Illuminate\\Http\\JsonResponse|string",
-                            "attributes": [
-                                "Illuminate\\Routing\\Controllers\\Middleware"
-                            ],
-                            "line_start": 27,
-                            "line_end": 31
-                        },
-                        {
-                            "name": "transform",
-                            "visibility": "protected",
-                            "parameters": [
-                                {
-                                    "name": "user",
-                                    "type": "App\\Models\\User",
-                                    "nullable": false,
-                                    "default": null
-                                }
-                            ],
-                            "return_type": "array",
-                            "attributes": [],
-                            "line_start": 33,
-                            "line_end": 36
-                        }
-                    ],
-                    "dependencies": [
-                        {
-                            "fqcn": "App\\Services\\UserService",
-                            "parameter": "userService",
-                            "type": "constructor"
-                        },
-                        {
-                            "fqcn": "App\\Models\\User",
-                            "parameter": "viewer",
-                            "type": "constructor"
-                        }
-                    ],
-                    "abstract": false,
-                    "invokable": false
-                },
-                "tags": [
-                    "has-dependencies"
-                ]
-            }
-        ],
-        "edges": [
-            {
-                "id": "edge::routes_to::route::get::/users->controller::App\\Http\\Controllers\\UserController",
-                "source": "route::get::/users",
-                "target": "controller::App\\Http\\Controllers\\UserController",
-                "type": "routes_to",
-                "label": "index",
-                "metadata": {}
-            },
-            {
-                "id": "edge::uses_middleware::route::get::/users->middleware::auth",
-                "source": "route::get::/users",
-                "target": "middleware::auth",
-                "type": "uses_middleware",
-                "label": null,
-                "metadata": {}
-            },
-            {
-                "id": "edge::routes_to::route::get::/users/{id}->controller::App\\Http\\Controllers\\UserController",
-                "source": "route::get::/users/{id}",
-                "target": "controller::App\\Http\\Controllers\\UserController",
-                "type": "routes_to",
-                "label": "show",
-                "metadata": {}
-            },
-            {
-                "id": "edge::routes_to::route::get::/health->controller::App\\Http\\Controllers\\HealthController",
-                "source": "route::get::/health",
-                "target": "controller::App\\Http\\Controllers\\HealthController",
-                "type": "routes_to",
-                "label": "__invoke",
-                "metadata": {}
-            },
-            {
-                "id": "edge::extends::controller::App\\Http\\Controllers\\HealthController->controller::App\\Http\\Controllers\\Controller",
-                "source": "controller::App\\Http\\Controllers\\HealthController",
-                "target": "controller::App\\Http\\Controllers\\Controller",
-                "type": "extends",
-                "label": null,
-                "metadata": {}
-            },
-            {
-                "id": "edge::extends::controller::App\\Http\\Controllers\\UserController->controller::App\\Http\\Controllers\\Controller",
-                "source": "controller::App\\Http\\Controllers\\UserController",
-                "target": "controller::App\\Http\\Controllers\\Controller",
-                "type": "extends",
-                "label": null,
-                "metadata": {}
-            },
-            {
-                "id": "edge::implements::controller::App\\Http\\Controllers\\UserController->controller::App\\Contracts\\Auditable",
-                "source": "controller::App\\Http\\Controllers\\UserController",
-                "target": "controller::App\\Contracts\\Auditable",
-                "type": "implements",
-                "label": null,
-                "metadata": {}
-            },
-            {
-                "id": "edge::uses_trait::controller::App\\Http\\Controllers\\UserController->controller::App\\Http\\Traits\\HasApiResponse",
-                "source": "controller::App\\Http\\Controllers\\UserController",
-                "target": "controller::App\\Http\\Traits\\HasApiResponse",
-                "type": "uses_trait",
-                "label": null,
-                "metadata": {}
-            },
-            {
-                "id": "edge::depends_on::controller::App\\Http\\Controllers\\UserController->service::App\\Services\\UserService",
-                "source": "controller::App\\Http\\Controllers\\UserController",
-                "target": "service::App\\Services\\UserService",
-                "type": "depends_on",
-                "label": "userService",
-                "metadata": {}
-            },
-            {
-                "id": "edge::depends_on::controller::App\\Http\\Controllers\\UserController->model::App\\Models\\User",
-                "source": "controller::App\\Http\\Controllers\\UserController",
-                "target": "model::App\\Models\\User",
-                "type": "depends_on",
-                "label": "viewer",
-                "metadata": {}
-            }
-        ]
-    },
-    "results": {
-        "routes": {
-            "routes": 3,
-            "files_analyzed": 1,
-            "files_skipped": 0
+  "$schema": "https://codeatlas.dev/schema/v1/analysis.json",
+  "version": "1.0.0",
+  "project": {
+    "name": "demo/app-repositories",
+    "path": "/demo/app-repositories",
+    "framework": "laravel",
+    "framework_version": "^11.0",
+    "php_version": null
+  },
+  "analysis": {
+    "timestamp": "2026-01-01T00:00:00+00:00",
+    "duration_ms": 0,
+    "analyzers": ["routes", "middleware", "controllers", "services", "repositories"]
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "route::get::/orders",
+        "type": "route",
+        "label": "GET /orders",
+        "group": null,
+        "file": {
+          "path": "routes/web.php",
+          "absolute_path": "/demo/app-repositories/routes/web.php",
+          "type": "route",
+          "line_start": 8,
+          "line_end": null
         },
-        "middleware": {
-            "middleware": 1,
-            "groups": 0,
-            "aliases": 1,
-            "files_analyzed": 2,
-            "files_skipped": 0
+        "metadata": {
+          "uri": "/orders",
+          "methods": ["GET"],
+          "name": null,
+          "controller": "App\\Http\\Controllers\\OrderController",
+          "action": "index",
+          "is_closure": false,
+          "middleware": ["auth"],
+          "prefix": null,
+          "domain": null,
+          "where": [],
+          "parameters": [],
+          "line": 8
         },
-        "controllers": {
-            "controllers": 3,
-            "methods": 5,
-            "files_analyzed": 3,
-            "files_skipped": 0
+        "tags": ["has-middleware"]
+      },
+      {
+        "id": "middleware::auth",
+        "type": "middleware",
+        "label": "auth",
+        "group": null,
+        "file": {
+          "path": "app/Http/Middleware/Authenticate.php",
+          "absolute_path": "/demo/app-repositories/app/Http/Middleware/Authenticate.php",
+          "type": "middleware",
+          "line_start": 9,
+          "line_end": null
+        },
+        "metadata": {
+          "alias": "auth",
+          "fqcn": "App\\Http\\Middleware\\Authenticate",
+          "parameters": [],
+          "groups": [],
+          "priority": null,
+          "global": false
+        },
+        "tags": ["aliased"]
+      },
+      {
+        "id": "controller::App\\Http\\Controllers\\OrderController",
+        "type": "controller",
+        "label": "OrderController",
+        "group": "App\\Http\\Controllers",
+        "file": {
+          "path": "app/Http/Controllers/OrderController.php",
+          "absolute_path": "/demo/app-repositories/app/Http/Controllers/OrderController.php",
+          "type": "controller",
+          "line_start": 9,
+          "line_end": null
+        },
+        "metadata": {
+          "fqcn": "App\\Http\\Controllers\\OrderController",
+          "name": "OrderController",
+          "namespace": "App\\Http\\Controllers",
+          "parent": null,
+          "interfaces": [],
+          "traits": [],
+          "methods": [
+            {
+              "name": "index",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 13,
+              "line_end": 16
+            }
+          ],
+          "dependencies": [
+            {
+              "fqcn": "App\\Services\\OrderService",
+              "parameter": "orders",
+              "type": "constructor"
+            }
+          ],
+          "abstract": false,
+          "invokable": false
+        },
+        "tags": ["has-dependencies"]
+      },
+      {
+        "id": "service::App\\Services\\OrderService",
+        "type": "service",
+        "label": "OrderService",
+        "group": "App\\Services",
+        "file": {
+          "path": "app/Services/OrderService.php",
+          "absolute_path": "/demo/app-repositories/app/Services/OrderService.php",
+          "type": "service",
+          "line_start": 9,
+          "line_end": null
+        },
+        "metadata": {
+          "fqcn": "App\\Services\\OrderService",
+          "name": "OrderService",
+          "namespace": "App\\Services",
+          "parent": null,
+          "interface": null,
+          "interfaces": [],
+          "traits": [],
+          "methods": [
+            {
+              "name": "recent",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": "array",
+              "attributes": [],
+              "line_start": 13,
+              "line_end": 16,
+              "calls": ["App\\Repositories\\OrderRepository::recent"]
+            }
+          ],
+          "dependencies": [
+            {
+              "fqcn": "App\\Repositories\\OrderRepository",
+              "parameter": "orders",
+              "type": "constructor"
+            }
+          ],
+          "abstract": false
+        },
+        "tags": ["has-dependencies"]
+      },
+      {
+        "id": "repository::App\\Repositories\\InvoiceRepository",
+        "type": "repository",
+        "label": "InvoiceRepository",
+        "group": "App\\Repositories",
+        "file": {
+          "path": "app/Repositories/InvoiceRepository.php",
+          "absolute_path": "/demo/app-repositories/app/Repositories/InvoiceRepository.php",
+          "type": "repository",
+          "line_start": 13,
+          "line_end": null
+        },
+        "metadata": {
+          "fqcn": "App\\Repositories\\InvoiceRepository",
+          "name": "InvoiceRepository",
+          "namespace": "App\\Repositories",
+          "parent": null,
+          "interface": null,
+          "model": "App\\Models\\Invoice",
+          "model_source": "static_call",
+          "interfaces": [],
+          "traits": [],
+          "query_methods": ["outstanding"],
+          "methods": [
+            {
+              "name": "outstanding",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": "array",
+              "attributes": [],
+              "line_start": 15,
+              "line_end": 18,
+              "calls": ["App\\Models\\Invoice::query"],
+              "queries": ["query", "where", "get"]
+            }
+          ],
+          "dependencies": [],
+          "abstract": false
+        },
+        "tags": ["has-model", "model-inferred"]
+      },
+      {
+        "id": "repository::App\\Repositories\\OrderRepository",
+        "type": "repository",
+        "label": "OrderRepository",
+        "group": "App\\Repositories",
+        "file": {
+          "path": "app/Repositories/OrderRepository.php",
+          "absolute_path": "/demo/app-repositories/app/Repositories/OrderRepository.php",
+          "type": "repository",
+          "line_start": 15,
+          "line_end": null
+        },
+        "metadata": {
+          "fqcn": "App\\Repositories\\OrderRepository",
+          "name": "OrderRepository",
+          "namespace": "App\\Repositories",
+          "parent": "App\\Repositories\\AbstractRepository",
+          "interface": "App\\Support\\Contracts\\OrderRepositoryInterface",
+          "model": "App\\Models\\Order",
+          "model_source": "constructor",
+          "interfaces": ["App\\Support\\Contracts\\OrderRepositoryInterface"],
+          "traits": ["App\\Support\\Concerns\\Paginates"],
+          "query_methods": ["recent", "find"],
+          "methods": [
+            {
+              "name": "recent",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": "array",
+              "attributes": [],
+              "line_start": 29,
+              "line_end": 32,
+              "calls": ["App\\Models\\Order::newQuery"],
+              "queries": ["newQuery", "where", "orderBy", "get"]
+            },
+            {
+              "name": "find",
+              "visibility": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "nullable": false,
+                  "default": null
+                }
+              ],
+              "return_type": null,
+              "attributes": [],
+              "line_start": 34,
+              "line_end": 37,
+              "calls": ["App\\Models\\Order::newQuery"],
+              "queries": ["newQuery", "find"]
+            },
+            {
+              "name": "label",
+              "visibility": "public",
+              "parameters": [
+                {
+                  "name": "status",
+                  "type": "string",
+                  "nullable": false,
+                  "default": null
+                }
+              ],
+              "return_type": "string",
+              "attributes": [],
+              "line_start": 43,
+              "line_end": 46,
+              "calls": [],
+              "queries": []
+            }
+          ],
+          "dependencies": [
+            {
+              "fqcn": "App\\Models\\Order",
+              "parameter": "model",
+              "type": "constructor"
+            },
+            {
+              "fqcn": "Psr\\Log\\LoggerInterface",
+              "parameter": "logger",
+              "type": "constructor"
+            },
+            {
+              "fqcn": "App\\Repositories\\AuditRepository",
+              "parameter": "audits",
+              "type": "constructor"
+            }
+          ],
+          "abstract": false
+        },
+        "tags": ["bound", "has-model"]
+      },
+      {
+        "id": "interface::App\\Support\\Contracts\\OrderRepositoryInterface",
+        "type": "interface",
+        "label": "OrderRepositoryInterface",
+        "group": "App\\Support\\Contracts",
+        "file": null,
+        "metadata": {
+          "fqcn": "App\\Support\\Contracts\\OrderRepositoryInterface",
+          "referenced_only": true
+        },
+        "tags": ["referenced"]
+      },
+      {
+        "id": "trait::App\\Support\\Concerns\\Paginates",
+        "type": "trait",
+        "label": "Paginates",
+        "group": "App\\Support\\Concerns",
+        "file": null,
+        "metadata": {
+          "fqcn": "App\\Support\\Concerns\\Paginates",
+          "referenced_only": true
+        },
+        "tags": ["referenced"]
+      },
+      {
+        "id": "repository::App\\Repositories\\CustomerRepository",
+        "type": "repository",
+        "label": "CustomerRepository",
+        "group": "App\\Repositories",
+        "file": {
+          "path": "app/Repositories/CustomerRepository.php",
+          "absolute_path": "/demo/app-repositories/app/Repositories/CustomerRepository.php",
+          "type": "repository",
+          "line_start": 12,
+          "line_end": null
+        },
+        "metadata": {
+          "fqcn": "App\\Repositories\\CustomerRepository",
+          "name": "CustomerRepository",
+          "namespace": "App\\Repositories",
+          "parent": null,
+          "interface": null,
+          "model": "App\\Models\\Customer",
+          "model_source": "property",
+          "interfaces": [],
+          "traits": [],
+          "query_methods": ["all"],
+          "methods": [
+            {
+              "name": "all",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": "array",
+              "attributes": [],
+              "line_start": 16,
+              "line_end": 19,
+              "calls": ["App\\Models\\Customer::query"],
+              "queries": ["query", "get"]
+            }
+          ],
+          "dependencies": [],
+          "abstract": false
+        },
+        "tags": ["has-model"]
+      },
+      {
+        "id": "repository::App\\Repositories\\StatsRepository",
+        "type": "repository",
+        "label": "StatsRepository",
+        "group": "App\\Repositories",
+        "file": {
+          "path": "app/Repositories/StatsRepository.php",
+          "absolute_path": "/demo/app-repositories/app/Repositories/StatsRepository.php",
+          "type": "repository",
+          "line_start": 13,
+          "line_end": null
+        },
+        "metadata": {
+          "fqcn": "App\\Repositories\\StatsRepository",
+          "name": "StatsRepository",
+          "namespace": "App\\Repositories",
+          "parent": null,
+          "interface": null,
+          "model": null,
+          "model_source": null,
+          "interfaces": [],
+          "traits": [],
+          "query_methods": ["totals"],
+          "methods": [
+            {
+              "name": "totals",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": "array",
+              "attributes": [],
+              "line_start": 15,
+              "line_end": 18,
+              "calls": ["Illuminate\\Support\\Facades\\DB::table"],
+              "queries": ["table", "selectRaw", "get"]
+            }
+          ],
+          "dependencies": [],
+          "abstract": false
+        },
+        "tags": []
+      },
+      {
+        "id": "repository::App\\Repositories\\MapperRepository",
+        "type": "repository",
+        "label": "MapperRepository",
+        "group": "App\\Repositories",
+        "file": {
+          "path": "app/Repositories/MapperRepository.php",
+          "absolute_path": "/demo/app-repositories/app/Repositories/MapperRepository.php",
+          "type": "repository",
+          "line_start": 12,
+          "line_end": null
+        },
+        "metadata": {
+          "fqcn": "App\\Repositories\\MapperRepository",
+          "name": "MapperRepository",
+          "namespace": "App\\Repositories",
+          "parent": null,
+          "interface": null,
+          "model": null,
+          "model_source": null,
+          "interfaces": [],
+          "traits": [],
+          "query_methods": [],
+          "methods": [
+            {
+              "name": "toArray",
+              "visibility": "public",
+              "parameters": [
+                {
+                  "name": "row",
+                  "type": "object",
+                  "nullable": false,
+                  "default": null
+                }
+              ],
+              "return_type": "array",
+              "attributes": [],
+              "line_start": 14,
+              "line_end": 17,
+              "calls": [],
+              "queries": []
+            }
+          ],
+          "dependencies": [],
+          "abstract": false
+        },
+        "tags": []
+      },
+      {
+        "id": "repository::App\\Repositories\\AuditRepository",
+        "type": "repository",
+        "label": "AuditRepository",
+        "group": "App\\Repositories",
+        "file": {
+          "path": "app/Repositories/AuditRepository.php",
+          "absolute_path": "/demo/app-repositories/app/Repositories/AuditRepository.php",
+          "type": "repository",
+          "line_start": 13,
+          "line_end": null
+        },
+        "metadata": {
+          "fqcn": "App\\Repositories\\AuditRepository",
+          "name": "AuditRepository",
+          "namespace": "App\\Repositories",
+          "parent": null,
+          "interface": null,
+          "model": "App\\Models\\Audit",
+          "model_source": "return_type",
+          "interfaces": [],
+          "traits": [],
+          "query_methods": [],
+          "methods": [
+            {
+              "name": "latest",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": "?App\\Models\\Audit",
+              "attributes": [],
+              "line_start": 15,
+              "line_end": 18,
+              "calls": [],
+              "queries": []
+            }
+          ],
+          "dependencies": [],
+          "abstract": false
+        },
+        "tags": ["has-model", "model-inferred"]
+      },
+      {
+        "id": "repository::App\\Repositories\\AbstractRepository",
+        "type": "repository",
+        "label": "AbstractRepository",
+        "group": "App\\Repositories",
+        "file": {
+          "path": "app/Repositories/AbstractRepository.php",
+          "absolute_path": "/demo/app-repositories/app/Repositories/AbstractRepository.php",
+          "type": "repository",
+          "line_start": 7,
+          "line_end": null
+        },
+        "metadata": {
+          "fqcn": "App\\Repositories\\AbstractRepository",
+          "name": "AbstractRepository",
+          "namespace": "App\\Repositories",
+          "parent": null,
+          "interface": null,
+          "model": null,
+          "model_source": null,
+          "interfaces": [],
+          "traits": [],
+          "query_methods": [],
+          "methods": [
+            {
+              "name": "perPage",
+              "visibility": "public",
+              "parameters": [],
+              "return_type": "int",
+              "attributes": [],
+              "line_start": 9,
+              "line_end": 9,
+              "calls": [],
+              "queries": []
+            }
+          ],
+          "dependencies": [],
+          "abstract": true
+        },
+        "tags": ["abstract"]
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge::routes_to::route::get::/orders->controller::App\\Http\\Controllers\\OrderController",
+        "source": "route::get::/orders",
+        "target": "controller::App\\Http\\Controllers\\OrderController",
+        "type": "routes_to",
+        "label": "index",
+        "metadata": []
+      },
+      {
+        "id": "edge::uses_middleware::route::get::/orders->middleware::auth",
+        "source": "route::get::/orders",
+        "target": "middleware::auth",
+        "type": "uses_middleware",
+        "label": null,
+        "metadata": []
+      },
+      {
+        "id": "edge::depends_on::controller::App\\Http\\Controllers\\OrderController->service::App\\Services\\OrderService",
+        "source": "controller::App\\Http\\Controllers\\OrderController",
+        "target": "service::App\\Services\\OrderService",
+        "type": "depends_on",
+        "label": "orders",
+        "metadata": []
+      },
+      {
+        "id": "edge::depends_on::service::App\\Services\\OrderService->repository::App\\Repositories\\OrderRepository",
+        "source": "service::App\\Services\\OrderService",
+        "target": "repository::App\\Repositories\\OrderRepository",
+        "type": "depends_on",
+        "label": "orders",
+        "metadata": []
+      },
+      {
+        "id": "edge::calls::service::App\\Services\\OrderService->repository::App\\Repositories\\OrderRepository",
+        "source": "service::App\\Services\\OrderService",
+        "target": "repository::App\\Repositories\\OrderRepository",
+        "type": "calls",
+        "label": "recent()",
+        "metadata": {
+          "methods": ["recent"],
+          "lines": [15]
         }
+      },
+      {
+        "id": "edge::depends_on::repository::App\\Repositories\\InvoiceRepository->model::App\\Models\\Invoice",
+        "source": "repository::App\\Repositories\\InvoiceRepository",
+        "target": "model::App\\Models\\Invoice",
+        "type": "depends_on",
+        "label": "model (inferred)",
+        "metadata": {
+          "model_source": "static_call",
+          "declared": false
+        }
+      },
+      {
+        "id": "edge::calls::repository::App\\Repositories\\InvoiceRepository->model::App\\Models\\Invoice",
+        "source": "repository::App\\Repositories\\InvoiceRepository",
+        "target": "model::App\\Models\\Invoice",
+        "type": "calls",
+        "label": "query()",
+        "metadata": {
+          "methods": ["query"],
+          "lines": [17]
+        }
+      },
+      {
+        "id": "edge::extends::repository::App\\Repositories\\OrderRepository->repository::App\\Repositories\\AbstractRepository",
+        "source": "repository::App\\Repositories\\OrderRepository",
+        "target": "repository::App\\Repositories\\AbstractRepository",
+        "type": "extends",
+        "label": null,
+        "metadata": []
+      },
+      {
+        "id": "edge::implements::repository::App\\Repositories\\OrderRepository->interface::App\\Support\\Contracts\\OrderRepositoryInterface",
+        "source": "repository::App\\Repositories\\OrderRepository",
+        "target": "interface::App\\Support\\Contracts\\OrderRepositoryInterface",
+        "type": "implements",
+        "label": null,
+        "metadata": []
+      },
+      {
+        "id": "edge::uses_trait::repository::App\\Repositories\\OrderRepository->trait::App\\Support\\Concerns\\Paginates",
+        "source": "repository::App\\Repositories\\OrderRepository",
+        "target": "trait::App\\Support\\Concerns\\Paginates",
+        "type": "uses_trait",
+        "label": null,
+        "metadata": []
+      },
+      {
+        "id": "edge::depends_on::repository::App\\Repositories\\OrderRepository->model::App\\Models\\Order",
+        "source": "repository::App\\Repositories\\OrderRepository",
+        "target": "model::App\\Models\\Order",
+        "type": "depends_on",
+        "label": "model",
+        "metadata": {
+          "model_source": "constructor",
+          "declared": true
+        }
+      },
+      {
+        "id": "edge::depends_on::repository::App\\Repositories\\OrderRepository->repository::App\\Repositories\\AuditRepository",
+        "source": "repository::App\\Repositories\\OrderRepository",
+        "target": "repository::App\\Repositories\\AuditRepository",
+        "type": "depends_on",
+        "label": "audits",
+        "metadata": []
+      },
+      {
+        "id": "edge::calls::repository::App\\Repositories\\OrderRepository->model::App\\Models\\Order",
+        "source": "repository::App\\Repositories\\OrderRepository",
+        "target": "model::App\\Models\\Order",
+        "type": "calls",
+        "label": "newQuery()",
+        "metadata": {
+          "methods": ["newQuery"],
+          "lines": [31]
+        }
+      },
+      {
+        "id": "edge::depends_on::repository::App\\Repositories\\CustomerRepository->model::App\\Models\\Customer",
+        "source": "repository::App\\Repositories\\CustomerRepository",
+        "target": "model::App\\Models\\Customer",
+        "type": "depends_on",
+        "label": "model",
+        "metadata": {
+          "model_source": "property",
+          "declared": true
+        }
+      },
+      {
+        "id": "edge::calls::repository::App\\Repositories\\CustomerRepository->model::App\\Models\\Customer",
+        "source": "repository::App\\Repositories\\CustomerRepository",
+        "target": "model::App\\Models\\Customer",
+        "type": "calls",
+        "label": "query()",
+        "metadata": {
+          "methods": ["query"],
+          "lines": [18]
+        }
+      },
+      {
+        "id": "edge::depends_on::repository::App\\Repositories\\AuditRepository->model::App\\Models\\Audit",
+        "source": "repository::App\\Repositories\\AuditRepository",
+        "target": "model::App\\Models\\Audit",
+        "type": "depends_on",
+        "label": "model (inferred)",
+        "metadata": {
+          "model_source": "return_type",
+          "declared": false
+        }
+      }
+    ]
+  },
+  "results": {
+    "routes": {
+      "routes": 1,
+      "files_analyzed": 1,
+      "files_skipped": 0
     },
-    "errors": []
+    "middleware": {
+      "middleware": 1,
+      "groups": 0,
+      "aliases": 1,
+      "files_analyzed": 2,
+      "files_skipped": 0
+    },
+    "controllers": {
+      "controllers": 1,
+      "methods": 1,
+      "files_analyzed": 1,
+      "files_skipped": 0
+    },
+    "services": {
+      "services": 1,
+      "bindings": 1,
+      "call_sites": 1,
+      "files_analyzed": 2,
+      "files_skipped": 0
+    },
+    "repositories": {
+      "repositories": 7,
+      "models_inferred": 4,
+      "query_methods": 5,
+      "bindings": 1,
+      "files_analyzed": 8,
+      "files_skipped": 0
+    }
+  },
+  "errors": []
 }

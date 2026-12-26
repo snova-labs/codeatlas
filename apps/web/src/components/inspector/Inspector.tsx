@@ -4,65 +4,79 @@ import { useAnalysisStore } from '../../stores/analysisStore';
 import { useGraphStore } from '../../stores/graphStore';
 import { nodeColor } from '../../lib/node-colors';
 import { synthesizeNode } from '../../lib/graph-layout';
-import { isControllerMetadata, isMiddlewareMetadata, isRouteMetadata } from '../../types/analysis';
-import type { ControllerMethod } from '../../types/analysis';
+import { Row } from './primitives';
+import { ControllerView } from './views/ControllerView';
+import { MiddlewareView } from './views/MiddlewareView';
+import { RepositoryView } from './views/RepositoryView';
+import { RouteView } from './views/RouteView';
+import { ServiceView } from './views/ServiceView';
+import {
+  isControllerMetadata,
+  isMiddlewareMetadata,
+  isRepositoryMetadata,
+  isRouteMetadata,
+  isServiceMetadata,
+} from '../../types/analysis';
 import type { AnalysisNode } from '../../types/analysis';
 
-function Row({ label, value }: { label: string; value: string }): React.JSX.Element {
+/**
+ * Pick the typed view for a node.
+ *
+ * Dispatch is on node.type, not on metadata shape: services, repositories
+ * and controllers all carry an `fqcn` with `methods` and `dependencies`, so
+ * shape alone cannot tell them apart. The guard that follows is a validity
+ * check on the metadata, not the discriminator — a node whose metadata does
+ * not match its type falls through to the generic view rather than throwing.
+ */
+function TypedView({ node }: { node: AnalysisNode }): React.JSX.Element {
+  const meta = node.metadata;
+
+  switch (node.type) {
+    case 'route':
+      if (isRouteMetadata(meta)) {
+        return <RouteView meta={meta} />;
+      }
+      break;
+    case 'controller':
+      if (isControllerMetadata(meta)) {
+        return <ControllerView meta={meta} />;
+      }
+      break;
+    case 'middleware':
+      if (isMiddlewareMetadata(meta)) {
+        return <MiddlewareView meta={meta} />;
+      }
+      break;
+    case 'service':
+      if (isServiceMetadata(meta)) {
+        return <ServiceView meta={meta} />;
+      }
+      break;
+    case 'repository':
+      if (isRepositoryMetadata(meta)) {
+        return <RepositoryView meta={meta} />;
+      }
+      break;
+    default:
+      break;
+  }
+
   return (
-    <div className="flex justify-between gap-3 py-1 text-sm">
-      <span className="shrink-0 text-atlas-text-muted">{label}</span>
-      <span className="truncate text-right font-mono text-atlas-text-primary" title={value}>
-        {value}
-      </span>
-    </div>
-  );
-}
-
-function methodSignature(method: ControllerMethod): string {
-  const params = method.parameters
-    .map((p) => `${p.type === null ? 'mixed' : shortType(p.type)} $${p.name}${p.default === null ? '' : ` = ${p.default}`}`)
-    .join(', ');
-  const ret = method.return_type === null ? '' : `: ${shortType(method.return_type)}`;
-
-  return `${method.name}(${params})${ret}`;
-}
-
-function shortType(type: string): string {
-  return type
-    .split('|')
-    .map((part) => part.split('\\').pop() ?? part)
-    .join('|');
-}
-
-function MethodRow({ method }: { method: ControllerMethod }): React.JSX.Element {
-  return (
-    <div className="py-1">
-      <div className="flex items-baseline gap-2 text-sm">
-        <span
-          className={`shrink-0 text-xs ${
-            method.visibility === 'public' ? 'text-atlas-success' : 'text-atlas-text-muted'
-          }`}
-        >
-          {method.visibility}
-        </span>
-        <span className="truncate font-mono text-atlas-text-primary" title={methodSignature(method)}>
-          {methodSignature(method)}
-        </span>
-      </div>
-      {method.attributes.length > 0 && (
-        <div className="truncate pl-12 text-xs text-atlas-text-muted">
-          #[{method.attributes.map((a) => a.split('\\').pop()).join(', ')}]
-        </div>
-      )}
-    </div>
+    <>
+      {Object.entries(meta)
+        .filter(([, v]) => typeof v === 'string' || typeof v === 'number')
+        .map(([key, value]) => (
+          <Row key={key} label={key} value={String(value)} />
+        ))}
+    </>
   );
 }
 
 /**
  * Right panel: properties of the selected node.
- * Route nodes get a dedicated, typed detail view; everything else
- * falls back to generic metadata rows.
+ * Each analyzed node type gets a dedicated, typed detail view; anything
+ * else — including the placeholders synthesized for edge endpoints whose
+ * analyzer does not exist yet — falls back to generic metadata rows.
  */
 export function Inspector(): React.JSX.Element {
   const document = useAnalysisStore((s) => s.document);
@@ -73,10 +87,7 @@ export function Inspector(): React.JSX.Element {
       return null;
     }
 
-    return (
-      document.graph.nodes.find((n) => n.id === selectedNodeId) ??
-      synthesizeNode(selectedNodeId)
-    );
+    return document.graph.nodes.find((n) => n.id === selectedNodeId) ?? synthesizeNode(selectedNodeId);
   }, [document, selectedNodeId]);
 
   const connections = useMemo(() => {
@@ -100,8 +111,6 @@ export function Inspector(): React.JSX.Element {
       </aside>
     );
   }
-
-  const meta = node.metadata;
 
   return (
     <aside
@@ -127,80 +136,7 @@ export function Inspector(): React.JSX.Element {
           Properties
         </h3>
 
-        {isRouteMetadata(meta) ? (
-          <>
-            <Row label="URI" value={meta.uri} />
-            <Row label="Methods" value={meta.methods.join(', ')} />
-            {meta.name !== null && <Row label="Name" value={meta.name} />}
-            {meta.controller !== null && <Row label="Controller" value={meta.controller} />}
-            {meta.action !== null && <Row label="Action" value={meta.action} />}
-            {meta.is_closure && <Row label="Handler" value="Closure" />}
-            {meta.middleware.length > 0 && (
-              <Row label="Middleware" value={meta.middleware.join(', ')} />
-            )}
-            {meta.parameters.length > 0 && (
-              <Row label="Parameters" value={meta.parameters.join(', ')} />
-            )}
-            {Object.keys(meta.where).length > 0 && (
-              <Row
-                label="Constraints"
-                value={Object.entries(meta.where)
-                  .map(([k, v]) => `${k}: ${v}`)
-                  .join(', ')}
-              />
-            )}
-          </>
-        ) : isControllerMetadata(meta) ? (
-          <>
-            <Row label="FQCN" value={meta.fqcn} />
-            {meta.parent !== null && <Row label="Extends" value={shortType(meta.parent)} />}
-            {meta.interfaces.length > 0 && (
-              <Row label="Implements" value={meta.interfaces.map(shortType).join(', ')} />
-            )}
-            {meta.traits.length > 0 && (
-              <Row label="Traits" value={meta.traits.map(shortType).join(', ')} />
-            )}
-            {meta.invokable && <Row label="Kind" value="Invokable" />}
-            {meta.abstract && <Row label="Kind" value="Abstract" />}
-
-            {meta.dependencies.length > 0 && (
-              <div className="mt-2">
-                <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-atlas-text-muted">
-                  Dependencies
-                </h4>
-                {meta.dependencies.map((dep) => (
-                  <Row key={dep.parameter} label={`$${dep.parameter}`} value={shortType(dep.fqcn)} />
-                ))}
-              </div>
-            )}
-
-            {meta.methods.length > 0 && (
-              <div className="mt-2">
-                <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-atlas-text-muted">
-                  Methods
-                </h4>
-                {meta.methods.map((method) => (
-                  <MethodRow key={method.name} method={method} />
-                ))}
-              </div>
-            )}
-          </>
-        ) : isMiddlewareMetadata(meta) ? (
-          <>
-            {meta.alias !== null && <Row label="Alias" value={meta.alias} />}
-            {meta.fqcn !== null && <Row label="FQCN" value={meta.fqcn} />}
-            {meta.parameters.length > 0 && (
-              <Row label="Parameters" value={meta.parameters.map((p) => `$${p}`).join(', ')} />
-            )}
-            {meta.groups.length > 0 && <Row label="Groups" value={meta.groups.join(', ')} />}
-            {meta.priority !== null && <Row label="Priority" value={String(meta.priority)} />}
-            <Row label="Global" value={meta.global ? 'yes' : 'no'} />
-          </>
-        ) : (
-          Object.entries(meta)
-            .filter(([, v]) => typeof v === 'string' || typeof v === 'number')
-            .map(([key, value]) => <Row key={key} label={key} value={String(value)} />)
-        )}
+        <TypedView node={node} />
 
         {node.file !== null && <Row label="File" value={node.file.path} />}
       </section>
