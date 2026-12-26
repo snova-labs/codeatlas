@@ -7,6 +7,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Event analyzer (Sprint 7.2)
+
+- **`codeatlas/analyzer-events`** — the seventh analyzer, and the one that
+  empties the UI's placeholder list. `event::` endpoints had been emitted
+  by the model and service analyzers since v0.2.0, and every one was a node
+  the frontend synthesized from an edge alone. **No endpoint in the merged
+  graph is synthesized any more**, asserted by a seven-analyzer join test
+  and by the UI fixture contract
+- **Events**: payload (promoted constructor params, then public declared
+  properties), `ShouldBroadcast` / `ShouldBroadcastNow`, interfaces, traits,
+  abstract flag
+- **Listeners**: queued flag, queue, connection, methods, and what each one
+  handles
+- **Three ways a listener is paired to its event, reported as `source`
+  rather than flattened**: a `$listen` array (`declared`), a `handle()`
+  type-hint (`type_hint`), or an `Event::listen()` call (`runtime`). The
+  first states the pairing; the others infer it, and the second relies on
+  auto-discovery a project can switch off. The strongest source wins,
+  the provenance travels into node metadata and a `listener-inferred` tag,
+  and the UI labels it "(inferred)". A listener nothing wires is shown as
+  such rather than hidden
+- **Five dispatch forms**: the `event()` helper, `Event::dispatch`,
+  `OrderPlaced::dispatch` (and `dispatchIf` / `dispatchUnless`, whose event
+  is found past the leading condition), an injected dispatcher, and a
+  model's `$dispatchesEvents`. A dispatch whose event cannot be named
+  without executing the application yields nothing rather than a guess
+- **`EventView` and `ListenerView`** in the inspector, with the inferred
+  readings marked as readings and "no dispatch found" worded as what it
+  is — no dispatch CodeAtlas can see, not a claim that none exists
+
+### Changed
+
+- **Node-type group labels are pluralized properly.** The sidebar appended
+  a bare "s", so twenty-five node types read as Factorys, Repositorys and
+  Policys, and Laravel's already-plural "middleware" became "middlewares".
+  The rule now lives in `src/lib/plurals.ts`, where the eight analyzers
+  still to come inherit it
+- The event analyzer reads a model's `$dispatchesEvents` for
+  `dispatched_by` but leaves the **edge** to the model analyzer, which
+  emits it from the same declaration. `Edge::make` derives an edge's ID
+  from source, target and type, so both emitting it would collapse to one
+  edge and lose a label
+
+### Fixed
+
+- An event dispatched only through a model's `$dispatchesEvents` was tagged
+  `never-dispatched` while the graph beside it showed the model dispatching
+  it — the tag counted call sites, and Laravel fires that declaration
+  itself
+- `ModelDispatchExtractor` resolved an already-resolved class name a second
+  time, inventing `App\Models\App\Events\OrderPlaced` — a node ID
+  nothing in the graph could match. `PropertyReader` resolves `::class`
+  against the file's imports when it reads the map
+- The event view listed `ShouldBroadcast` twice, once in its own row and
+  again under Implements
+
 ### Changed — Graph layout (Sprint 7.1)
 
 - **The graph is laid out by its own structure, not by node type.** Columns

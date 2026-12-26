@@ -23,6 +23,7 @@ describe('demo fixture contract', () => {
       'services',
       'repositories',
       'models',
+      'events',
     ]);
     expect(doc.errors).toEqual([]);
   });
@@ -55,8 +56,10 @@ describe('demo fixture contract', () => {
 
     expect([...types].sort()).toEqual([
       'controller',
+      'event',
       'factory',
       'interface',
+      'listener',
       'middleware',
       'model',
       'repository',
@@ -118,12 +121,35 @@ describe('demo fixture contract', () => {
    * theirs — so the layout must keep synthesizing, and this records exactly
    * what is left.
    */
-  it('synthesizes only the endpoints whose analyzer does not exist yet', () => {
+  it('synthesizes nothing: every endpoint lands on a node an analyzer emitted', () => {
+    // v0.4.0's headline. `event::` was the last endpoint the UI had to
+    // invent from an edge alone; with the event analyzer shipped there
+    // is no placeholder left in the graph at all. Both directions are
+    // checked, so a dangling source cannot hide behind a sound target.
     const ids = new Set(doc.graph.nodes.map((n) => n.id));
     const unresolved = new Set(
-      doc.graph.edges.map((e) => e.target).filter((target) => !ids.has(target)),
+      doc.graph.edges
+        .flatMap((e) => [e.source, e.target])
+        .filter((endpoint) => !ids.has(endpoint)),
     );
 
-    expect([...unresolved].sort()).toEqual(['event::App\\Events\\OrderPlaced']);
+    expect([...unresolved].sort()).toEqual([]);
+  });
+
+  it('joins a model dispatching an event to the listeners that handle it', () => {
+    // Three analyzers meet on one node and none imports another: the
+    // model analyzer reads $dispatchesEvents, the event analyzer reads
+    // the listeners, and the node ID convention is all they share.
+    const placed = 'event::App\\Events\\OrderPlaced';
+    const into = doc.graph.edges.filter((e) => e.target === placed);
+
+    expect(doc.graph.nodes.some((n) => n.id === placed)).toBe(true);
+    expect(into.filter((e) => e.type === 'dispatches').map((e) => e.source)).toEqual([
+      'model::App\\Models\\Order',
+    ]);
+    expect(into.filter((e) => e.type === 'listens_to').map((e) => e.source).sort()).toEqual([
+      'listener::App\\Listeners\\SendOrderReceipt',
+      'listener::App\\Listeners\\UpdateOrderStatistics',
+    ]);
   });
 });

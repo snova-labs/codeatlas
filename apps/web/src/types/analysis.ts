@@ -265,6 +265,98 @@ export interface ModelMetadata {
   abstract: boolean;
 }
 
+/** How a listener's event was established; see ListenerSource in the analyzer. */
+export type ListenerSource = 'declared' | 'type_hint' | 'runtime';
+
+/** The form a dispatch site took; see DispatchStyle in the analyzer. */
+export type DispatchStyle = 'helper' | 'static' | 'facade' | 'instance' | 'model_declaration';
+
+export interface EventListener {
+  fqcn: string;
+  name: string;
+  queued: boolean;
+  queue: string | null;
+  connection: string | null;
+  /** null when nothing in the project wires this listener to an event. */
+  source: ListenerSource | null;
+}
+
+export interface DispatchSite {
+  /** `App\Services\OrderService::place`, or the bare class. */
+  origin: string;
+  class: string;
+  method: string | null;
+  style: DispatchStyle;
+  line: number;
+}
+
+export interface EventProperty {
+  name: string;
+  type: string | null;
+}
+
+export interface EventMetadata {
+  fqcn: string;
+  name: string;
+  namespace: string | null;
+  listeners: EventListener[];
+  dispatched_by: string[];
+  dispatch_sites: DispatchSite[];
+  properties: EventProperty[];
+  implements_should_broadcast: boolean;
+  abstract: boolean;
+  interfaces: string[];
+  traits: string[];
+}
+
+export interface ListenerMetadata {
+  fqcn: string;
+  name: string;
+  namespace: string | null;
+  /** null when nothing names the event this listener handles. */
+  handles: string | null;
+  source: ListenerSource | null;
+  queued: boolean;
+  queue: string | null;
+  connection: string | null;
+  abstract: boolean;
+  methods: string[];
+}
+
+export function isEventMetadata(
+  m: Record<string, unknown>,
+): m is Record<string, unknown> & EventMetadata {
+  return (
+    typeof m['fqcn'] === 'string' &&
+    Array.isArray(m['listeners']) &&
+    Array.isArray(m['dispatched_by']) &&
+    Array.isArray(m['properties']) &&
+    typeof m['implements_should_broadcast'] === 'boolean'
+  );
+}
+
+export function isListenerMetadata(
+  m: Record<string, unknown>,
+): m is Record<string, unknown> & ListenerMetadata {
+  return (
+    typeof m['fqcn'] === 'string' &&
+    typeof m['queued'] === 'boolean' &&
+    Array.isArray(m['methods']) &&
+    (m['handles'] === null || typeof m['handles'] === 'string')
+  );
+}
+
+/**
+ * Whether a listener's pairing was stated outright rather than inferred.
+ *
+ * A `$listen` array names both sides. A `handle()` type-hint relies on
+ * auto-discovery, which a project can switch off — so the pairing is real
+ * in the code and may be absent at runtime, and the view says so.
+ */
+export function isListenerWiringDeclared(source: ListenerSource | null): boolean {
+  return source === 'declared';
+}
+
 export function isModelMetadata(
   m: Record<string, unknown>,
 ): m is Record<string, unknown> & ModelMetadata {

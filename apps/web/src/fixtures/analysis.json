@@ -17,7 +17,8 @@
             "controllers",
             "services",
             "repositories",
-            "models"
+            "models",
+            "events"
         ]
     },
     "graph": {
@@ -192,7 +193,7 @@
                     "path": "app/Services/OrderService.php",
                     "absolute_path": "/demo/atlas-demo/app/Services/OrderService.php",
                     "type": "service",
-                    "line_start": 10,
+                    "line_start": 11,
                     "line_end": null
                 },
                 "metadata": {
@@ -210,8 +211,8 @@
                             "parameters": [],
                             "return_type": "array",
                             "attributes": [],
-                            "line_start": 20,
-                            "line_end": 23,
+                            "line_start": 21,
+                            "line_end": 24,
                             "calls": [
                                 "App\\Repositories\\OrderRepository::latest"
                             ]
@@ -229,8 +230,8 @@
                             ],
                             "return_type": "mixed",
                             "attributes": [],
-                            "line_start": 28,
-                            "line_end": 33,
+                            "line_start": 29,
+                            "line_end": 38,
                             "calls": [
                                 "App\\Repositories\\CustomerRepository::touch",
                                 "App\\Repositories\\OrderRepository::create"
@@ -968,6 +969,175 @@
                     "table-inferred",
                     "has-relationships"
                 ]
+            },
+            {
+                "id": "event::App\\Events\\OrderPlaced",
+                "type": "event",
+                "label": "OrderPlaced",
+                "group": "App\\Events",
+                "file": {
+                    "path": "app/Events/OrderPlaced.php",
+                    "absolute_path": "/demo/atlas-demo/app/Events/OrderPlaced.php",
+                    "type": "event",
+                    "line_start": 9,
+                    "line_end": null
+                },
+                "metadata": {
+                    "fqcn": "App\\Events\\OrderPlaced",
+                    "name": "OrderPlaced",
+                    "namespace": "App\\Events",
+                    "listeners": [
+                        {
+                            "fqcn": "App\\Listeners\\UpdateOrderStatistics",
+                            "name": "UpdateOrderStatistics",
+                            "queued": false,
+                            "queue": null,
+                            "connection": null,
+                            "source": "declared"
+                        },
+                        {
+                            "fqcn": "App\\Listeners\\SendOrderReceipt",
+                            "name": "SendOrderReceipt",
+                            "queued": true,
+                            "queue": "mail",
+                            "connection": null,
+                            "source": "type_hint"
+                        }
+                    ],
+                    "dispatched_by": [
+                        "App\\Models\\Order::created"
+                    ],
+                    "dispatch_sites": [
+                        {
+                            "origin": "App\\Models\\Order::created",
+                            "class": "App\\Models\\Order",
+                            "method": "created",
+                            "style": "model_declaration",
+                            "line": 12
+                        }
+                    ],
+                    "properties": [
+                        {
+                            "name": "order",
+                            "type": "App\\Models\\Order"
+                        }
+                    ],
+                    "implements_should_broadcast": false,
+                    "abstract": false,
+                    "interfaces": [],
+                    "traits": [],
+                    "referenced_only": false
+                },
+                "tags": []
+            },
+            {
+                "id": "event::App\\Events\\OrderConfirmed",
+                "type": "event",
+                "label": "OrderConfirmed",
+                "group": "App\\Events",
+                "file": {
+                    "path": "app/Events/OrderConfirmed.php",
+                    "absolute_path": "/demo/atlas-demo/app/Events/OrderConfirmed.php",
+                    "type": "event",
+                    "line_start": 14,
+                    "line_end": null
+                },
+                "metadata": {
+                    "fqcn": "App\\Events\\OrderConfirmed",
+                    "name": "OrderConfirmed",
+                    "namespace": "App\\Events",
+                    "listeners": [],
+                    "dispatched_by": [
+                        "App\\Services\\OrderService::place"
+                    ],
+                    "dispatch_sites": [
+                        {
+                            "origin": "App\\Services\\OrderService::place",
+                            "class": "App\\Services\\OrderService",
+                            "method": "place",
+                            "style": "helper",
+                            "line": 35
+                        }
+                    ],
+                    "properties": [
+                        {
+                            "name": "order",
+                            "type": "mixed"
+                        }
+                    ],
+                    "implements_should_broadcast": true,
+                    "abstract": false,
+                    "interfaces": [
+                        "Illuminate\\Contracts\\Broadcasting\\ShouldBroadcast"
+                    ],
+                    "traits": [],
+                    "referenced_only": false
+                },
+                "tags": [
+                    "broadcast",
+                    "no-listeners"
+                ]
+            },
+            {
+                "id": "listener::App\\Listeners\\UpdateOrderStatistics",
+                "type": "listener",
+                "label": "UpdateOrderStatistics",
+                "group": "App\\Listeners",
+                "file": {
+                    "path": "app/Listeners/UpdateOrderStatistics.php",
+                    "absolute_path": "/demo/atlas-demo/app/Listeners/UpdateOrderStatistics.php",
+                    "type": "listener",
+                    "line_start": 11,
+                    "line_end": null
+                },
+                "metadata": {
+                    "fqcn": "App\\Listeners\\UpdateOrderStatistics",
+                    "name": "UpdateOrderStatistics",
+                    "queued": false,
+                    "queue": null,
+                    "connection": null,
+                    "source": "declared",
+                    "namespace": "App\\Listeners",
+                    "handles": "App\\Events\\OrderPlaced",
+                    "abstract": false,
+                    "methods": [
+                        "handle"
+                    ],
+                    "referenced_only": false
+                },
+                "tags": []
+            },
+            {
+                "id": "listener::App\\Listeners\\SendOrderReceipt",
+                "type": "listener",
+                "label": "SendOrderReceipt",
+                "group": "App\\Listeners",
+                "file": {
+                    "path": "app/Listeners/SendOrderReceipt.php",
+                    "absolute_path": "/demo/atlas-demo/app/Listeners/SendOrderReceipt.php",
+                    "type": "listener",
+                    "line_start": 14,
+                    "line_end": null
+                },
+                "metadata": {
+                    "fqcn": "App\\Listeners\\SendOrderReceipt",
+                    "name": "SendOrderReceipt",
+                    "queued": true,
+                    "queue": "mail",
+                    "connection": null,
+                    "source": "type_hint",
+                    "namespace": "App\\Listeners",
+                    "handles": "App\\Events\\OrderPlaced",
+                    "abstract": false,
+                    "methods": [
+                        "handle"
+                    ],
+                    "referenced_only": false
+                },
+                "tags": [
+                    "queued",
+                    "listener-inferred"
+                ]
             }
         ],
         "edges": [
@@ -1039,8 +1209,8 @@
                         "create"
                     ],
                     "lines": [
-                        22,
-                        32
+                        23,
+                        33
                     ]
                 }
             },
@@ -1055,7 +1225,7 @@
                         "touch"
                     ],
                     "lines": [
-                        30
+                        31
                     ]
                 }
             },
@@ -1382,6 +1552,51 @@
                         }
                     ]
                 }
+            },
+            {
+                "id": "edge::listens_to::listener::App\\Listeners\\UpdateOrderStatistics->event::App\\Events\\OrderPlaced",
+                "source": "listener::App\\Listeners\\UpdateOrderStatistics",
+                "target": "event::App\\Events\\OrderPlaced",
+                "type": "listens_to",
+                "label": "handles",
+                "metadata": {
+                    "source": "declared",
+                    "queued": false,
+                    "queue": null
+                }
+            },
+            {
+                "id": "edge::listens_to::listener::App\\Listeners\\SendOrderReceipt->event::App\\Events\\OrderPlaced",
+                "source": "listener::App\\Listeners\\SendOrderReceipt",
+                "target": "event::App\\Events\\OrderPlaced",
+                "type": "listens_to",
+                "label": "handles (queued)",
+                "metadata": {
+                    "source": "type_hint",
+                    "queued": true,
+                    "queue": "mail"
+                }
+            },
+            {
+                "id": "edge::dispatches::service::App\\Services\\OrderService->event::App\\Events\\OrderConfirmed",
+                "source": "service::App\\Services\\OrderService",
+                "target": "event::App\\Events\\OrderConfirmed",
+                "type": "dispatches",
+                "label": "place()",
+                "metadata": {
+                    "methods": [
+                        "place"
+                    ],
+                    "sites": [
+                        {
+                            "origin": "App\\Services\\OrderService::place",
+                            "class": "App\\Services\\OrderService",
+                            "method": "place",
+                            "style": "helper",
+                            "line": 35
+                        }
+                    ]
+                }
             }
         ]
     },
@@ -1425,6 +1640,17 @@
             "tables_inferred": 3,
             "observers": 1,
             "files_analyzed": 6,
+            "files_skipped": 0
+        },
+        "events": {
+            "events": 2,
+            "listeners": 2,
+            "dispatch_sites": 2,
+            "events_dispatched": 2,
+            "events_without_listeners": 1,
+            "listeners_unwired": 0,
+            "broadcast_events": 1,
+            "files_analyzed": 14,
             "files_skipped": 0
         }
     },
