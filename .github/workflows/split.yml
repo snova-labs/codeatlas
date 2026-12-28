@@ -1,7 +1,6 @@
 name: Packages Split
 on:
   push:
-    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -10,37 +9,97 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Everything the split needs that is not in this repository: the access
+  # token, and one sibling repository per package. Checked once, up front,
+  # so a missing prerequisite reports itself by name instead of surfacing
+  # as `could not read Password` in up to thirteen matrix jobs at once.
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.manifest.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Load the package manifest
+        id: manifest
+        run: |
+          echo "packages=$(jq -c 'to_entries | map({ path: .key, repo: .value })' \
+            .github/split-packages.json)" >>"$GITHUB_OUTPUT"
+
+      - name: Every package is listed for publication
+        run: |
+          on_disk=$(find packages -name composer.json \
+            -not -path '*/vendor/*' -not -path '*/Fixtures/*' \
+            -printf '%h\n' | sort)
+          listed=$(jq -r 'keys[]' .github/split-packages.json | sort)
+
+          unlisted=$(comm -23 <(echo "$on_disk") <(echo "$listed"))
+
+          if [ -n "$unlisted" ]; then
+            echo "::error::Composer packages missing from .github/split-packages.json:"
+            echo "$unlisted" | sed 's/^/  - /'
+            echo "Add each one, and create its sibling repository, or the package is never published."
+            exit 1
+          fi
+
+      - name: The split token is configured
+        env:
+          SPLIT_TOKEN: ${{ secrets.CODEATLAS_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$SPLIT_TOKEN" ]; then
+            echo "::error::Secret CODEATLAS_ACCESS_TOKEN is not set for this repository."
+            echo "The split pushes to sibling snova-labs/codeatlas-* repositories, which the"
+            echo "built-in GITHUB_TOKEN cannot reach. Without it every push fails with"
+            echo "'could not read Password' and the clone URL reads https://@github.com/."
+            echo "Fix: create a token with write access to those repositories and save it as"
+            echo "the CODEATLAS_ACCESS_TOKEN repository secret."
+            exit 1
+          fi
+
+      - name: Every target repository exists and is writable
+        env:
+          GH_TOKEN: ${{ secrets.CODEATLAS_ACCESS_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          missing=""
+          readonly_repos=""
+
+          while read -r repo; do
+            if ! push=$(gh api "repos/$OWNER/$repo" \
+              --jq '.permissions.push // false' 2>/dev/null); then
+              missing="$missing  - $repo"$'\n'
+            elif [ "$push" != "true" ]; then
+              readonly_repos="$readonly_repos  - $repo"$'\n'
+            fi
+          done < <(jq -r '.[]' .github/split-packages.json)
+
+          status=0
+
+          if [ -n "$missing" ]; then
+            echo "::error::These target repositories do not exist, or the token cannot see them:"
+            printf '%s' "$missing"
+            echo "Create each one under $OWNER, or remove it from"
+            echo ".github/split-packages.json until its package is ready to publish."
+            status=1
+          fi
+
+          if [ -n "$readonly_repos" ]; then
+            echo "::error::The token can read but not push to these target repositories:"
+            printf '%s' "$readonly_repos"
+            echo "Grant it write access, or replace CODEATLAS_ACCESS_TOKEN with a token that has it."
+            status=1
+          fi
+
+          exit $status
+
   split:
+    needs: preflight
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        package:
-          - { path: packages/contracts, repo: codeatlas-contracts }
-          - { path: packages/core, repo: codeatlas-core }
-          - { path: packages/scanner, repo: codeatlas-scanner }
-          - { path: packages/analyzers/routes, repo: codeatlas-analyzer-routes }
-          - {
-              path: packages/analyzers/middleware,
-              repo: codeatlas-analyzer-middleware,
-            }
-          - {
-              path: packages/analyzers/controllers,
-              repo: codeatlas-analyzer-controllers,
-            }
-          - {
-              path: packages/analyzers/services,
-              repo: codeatlas-analyzer-services,
-            }
-          - {
-              path: packages/analyzers/repositories,
-              repo: codeatlas-analyzer-repositories,
-            }
-          - { path: packages/analyzers/events, repo: codeatlas-analyzer-events }
-          - { path: packages/analyzers/jobs, repo: codeatlas-analyzer-jobs }
-          - { path: packages/analyzers/models, repo: codeatlas-analyzer-models }
-          - { path: packages/exporters/json, repo: codeatlas-exporter-json }
-          - { path: packages/laravel, repo: codeatlas-laravel }
+        package: ${{ fromJSON(needs.preflight.outputs.packages) }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -50,7 +109,7 @@ jobs:
         with:
           tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           package_directory: ${{ matrix.package.path }}
-          repository_organization: snova-labs
+          repository_organization: ${{ github.repository_owner }}
           repository_name: ${{ matrix.package.repo }}
           user_name: "github-actions[bot]"
           user_email: "41898282+github-actions[bot]@users.noreply.github.com"

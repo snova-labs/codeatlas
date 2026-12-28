@@ -650,3 +650,64 @@ the first test was written.
   but worth knowing in a container.
 - The graph still opens with large empty vertical margins; force-directed
   layout remains scheduled for v0.7 as an alternative view.
+
+## Sprint 7.5 — Packages Split guard (done)
+
+`Packages Split` had failed on every job of every run since 2026-08-29. The
+one green run, 2026-08-23, had exactly six matrix jobs — the six sibling
+repositories that exist. Two independent regressions since:
+
+- **`secrets.CODEATLAS_ACCESS_TOKEN` is unset.** The logs print the clone
+  command unredacted as `git clone -- https://@github.com/...`; a real
+  secret would appear as `https://***@github.com/`. Every push therefore
+  fails with `could not read Password`.
+- **Seven of the thirteen target repositories were never created**
+  (`codeatlas-analyzer-{middleware,controllers,services,repositories,models,events,jobs}`).
+  Each analyzer sprint added its matrix row without creating the target, so
+  those jobs fail at the _clone_, before doing any work.
+
+Both need repository-admin rights: mint a token with write access to
+`snova-labs/codeatlas-*`, save it as `CODEATLAS_ACCESS_TOKEN`, and create the
+seven repositories or drop their entries until those packages are published.
+
+**What changed here**
+
+- **The package list moved to `.github/split-packages.json`**, a path → repo
+  map read both by the preflight job and, via `fromJSON`, by the split
+  matrix. One source of truth; previously the guard would have had to
+  duplicate the matrix to check it. **A new package is registered here, not
+  in `split.yml`.**
+- **A `preflight` job the split `needs`.** It checks three preconditions and
+  names what is wrong, so a missing prerequisite reports itself instead of
+  surfacing as `could not read Password` in thirteen jobs at once:
+  every Composer package on disk appears in the manifest; the token is set;
+  and every target repository exists and is writable. Verified against a
+  stub that it reproduces the real diagnosis — the same seven repositories,
+  by name.
+- **The trigger is now tags and manual dispatch only**, not every push to
+  `main`. Subtree mirrors are published per release. This is what stops the
+  permanent red: when `main` went red on the real PHPStan errors, those two
+  genuine failures sat among twelve red checks, which is how real failures
+  get missed.
+
+**Why the manifest is a map, not a list of objects**
+
+Prettier resolves its config from the file's own directory. `.prettierrc`
+lives in `apps/web/`, so root-level JSON and YAML silently get the 80-column
+default while `apps/web` gets 100 — which is what wrapped the old inline
+matrix entries across four lines each and made them unreadable. A path → repo
+map fits in 80 columns, so the manifest stays one line per package without
+adding config to accommodate a formatter.
+
+**Carried forward**
+
+- The CI format gate covers only `apps/web`; root-level `*.{json,md,yml}` are
+  formatted by `lint-staged` on commit but never checked in CI, and at a
+  different print width.
+- `ci.yml`'s `pull_request` trigger has no `types:`, so it defaults to
+  `[opened, synchronize, reopened]`. Retargeting a stacked PR fires `edited`,
+  which is not included — so a stacked PR never gets CI until the one below
+  it merges.
+- The frontend CI job is named `Frontend (Node 20)` but runs Node 22, while
+  `CLAUDE.md` sets Node 20 LTS as the floor. Either rename it or test both,
+  as the PHP job already does.
