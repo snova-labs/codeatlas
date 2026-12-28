@@ -227,7 +227,11 @@ final class DispatchExtractor
      * second, so the arguments are scanned rather than only the first
      * read.
      *
-     * @param list<Arg> $args
+     * Keyed arbitrarily rather than as a list: a named argument gives
+     * getArgs() a string key, and this only iterates — foreach keeps
+     * insertion order whatever the keys are, which is all "first" needs.
+     *
+     * @param array<Arg> $args
      */
     private function firstInstantiated(array $args): ?string
     {
