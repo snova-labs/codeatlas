@@ -89,10 +89,7 @@ describe('seven analyzers over one app', function (): void {
         // never that strong. A job that dispatches an event puts a job::
         // endpoint in this graph that only the job analyzer can resolve,
         // exactly as event:: was unresolvable before this package existed.
-        // The eight-analyzer join in analyzer-jobs resolves the job::
-        // endpoint. `middleware::can` is a Laravel built-in alias the demo
-        // app uses without registering, so no analyzer has a class to point
-        // at; it stays unresolved under every join.
+        // The eight-analyzer join in analyzer-jobs asserts the zero case.
         $graph = sevenAnalyzerGraph();
         $dangling = [];
 
@@ -104,7 +101,7 @@ describe('seven analyzers over one app', function (): void {
             }
         }
 
-        expect(array_keys($dangling))->toBe(['middleware::can', 'job::App\\Jobs\\SendOrderInvoice']);
+        expect(array_keys($dangling))->toBe(['job::App\\Jobs\\SendOrderInvoice']);
     });
 
     it('joins the model that dispatches to the listener that handles it', function (): void {

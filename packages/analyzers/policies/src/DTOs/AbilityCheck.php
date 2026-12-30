@@ -26,6 +26,11 @@ final readonly class AbilityCheck
         /** The model or class checked against, where the call names one. */
         public ?string $subject,
         public int $line,
+        /**
+         * The route node qualifier this check sits on, e.g. `get::/invoices/{invoice}`,
+         * or null for a check written inside a class body.
+         */
+        public ?string $route = null,
     ) {}
 
     /**
@@ -48,6 +53,7 @@ final readonly class AbilityCheck
             'style' => $this->style->value,
             'subject' => $this->subject,
             'enforces' => $this->style->enforces(),
+            'route' => $this->route,
             'line' => $this->line,
         ];
     }

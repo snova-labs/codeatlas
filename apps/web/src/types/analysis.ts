@@ -390,6 +390,129 @@ export function isJobMetadata(
   );
 }
 
+/**
+ * How a policy was paired to its model, in confidence order.
+ *
+ * Named `PolicyModelSource` because `ModelSource` already means something
+ * else here: how a *repository* was paired to its model. The two answer the
+ * same kind of question about different things, and collapsing them would
+ * let a repository's `constructor` be compared against a policy's
+ * `registered`.
+ */
+export type PolicyModelSource = 'registered' | 'attribute' | 'type_hint' | 'convention';
+
+/**
+ * Did the code state the pairing, or did CodeAtlas infer it?
+ *
+ * Only the naming convention is a guess. A registration, an attribute and a
+ * type hint are all written down in the source.
+ */
+export function isPolicyModelDeclared(source: PolicyModelSource): boolean {
+  return source !== 'convention';
+}
+
+/** How an ability was checked. */
+export type CheckStyle =
+  | 'authorize'
+  | 'gate_authorize'
+  | 'gate_allows'
+  | 'gate_denies'
+  | 'gate_any'
+  | 'gate_none'
+  | 'can'
+  | 'cannot'
+  | 'middleware';
+
+export interface AbilityCheck {
+  class: string;
+  method: string | null;
+  ability: string;
+  style: CheckStyle;
+  subject: string | null;
+  /** Whether a denial stops the request, rather than returning false. */
+  enforces: boolean;
+  /** The route this check sits on, or null when it is in a class body. */
+  route: string | null;
+  line: number;
+}
+
+export interface PolicyAbility {
+  name: string;
+  visibility: string;
+  static: boolean;
+  parameters: ControllerParameter[];
+  return_type: string | null;
+  line: number;
+}
+
+export interface PolicyMetadata {
+  fqcn: string;
+  name: string;
+  namespace: string | null;
+  /** null when no route resolved a model, rather than a guess. */
+  model: string | null;
+  model_source: PolicyModelSource | null;
+  registered: boolean;
+  abilities: PolicyAbility[];
+  before_hook: boolean;
+  after_hook: boolean;
+  /** The classes that check this policy, each named once. */
+  checked_by: string[];
+  checks: AbilityCheck[];
+  /** Checked somewhere but not declared here. */
+  unimplemented_abilities: string[];
+  /** Declared here but checked nowhere; empty when nothing checks the policy at all. */
+  unchecked_abilities: string[];
+  /** Whether a checked gate reaches this policy as its handler. */
+  backs_gate: boolean;
+  parent: string | null;
+  interfaces: string[];
+  traits: string[];
+  abstract: boolean;
+  line_start: number;
+  line_end: number;
+}
+
+export interface GateMetadata {
+  ability: string;
+  defined_in: string | null;
+  /** `Class::method`, or null for a closure gate. */
+  handler: string | null;
+  closure: boolean;
+  checked_by: string[];
+  checks: AbilityCheck[];
+  line: number;
+}
+
+/** Whether a denial at this check stops the request. */
+export function isEnforcingCheck(style: CheckStyle): boolean {
+  return style === 'authorize' || style === 'gate_authorize' || style === 'middleware';
+}
+
+export function isPolicyMetadata(
+  m: Record<string, unknown>,
+): m is Record<string, unknown> & PolicyMetadata {
+  return (
+    typeof m['fqcn'] === 'string' &&
+    typeof m['registered'] === 'boolean' &&
+    typeof m['before_hook'] === 'boolean' &&
+    Array.isArray(m['abilities']) &&
+    Array.isArray(m['checked_by']) &&
+    Array.isArray(m['checks'])
+  );
+}
+
+export function isGateMetadata(
+  m: Record<string, unknown>,
+): m is Record<string, unknown> & GateMetadata {
+  return (
+    typeof m['ability'] === 'string' &&
+    typeof m['closure'] === 'boolean' &&
+    Array.isArray(m['checked_by']) &&
+    Array.isArray(m['checks'])
+  );
+}
+
 export function isEventMetadata(
   m: Record<string, unknown>,
 ): m is Record<string, unknown> & EventMetadata {

@@ -15,6 +15,7 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\NodeFinder;
 
@@ -40,6 +41,9 @@ final class RouteCheckExtractor
     private const MIDDLEWARE_METHODS = ['middleware', 'withoutMiddleware'];
 
     private const CAN_PREFIX = 'can:';
+
+    /** Router verbs that declare a route, in the forms the ID uses. */
+    private const VERBS = ['get', 'post', 'put', 'patch', 'delete', 'options', 'any', 'match'];
 
     private readonly NodeFinder $finder;
 
@@ -137,6 +141,7 @@ final class RouteCheckExtractor
                     style: CheckStyle::Middleware,
                     subject: $this->subjectOf(array_slice($parts, 1)),
                     line: $call->getStartLine(),
+                    route: $this->routeOf($call),
                 );
             }
         }
@@ -180,7 +185,103 @@ final class RouteCheckExtractor
             style: CheckStyle::Middleware,
             subject: $subject,
             line: $call->getStartLine(),
+            route: $this->routeOf($call),
         )];
+    }
+
+    /**
+     * The route a chained call sits on, as the route analyzer's qualifier.
+     *
+     * `Route::get('/invoices/{invoice}', ...)->middleware('can:view,invoice')`
+     * is one chain: walking back along its receivers reaches the
+     * `Route::get` that names the verb and the URI. Without this the check
+     * is real but edgeless, and a policy authorized only by route
+     * middleware floats in the graph with nothing pointing at it — which
+     * is the one finding this extractor exists to make visible.
+     *
+     * The `{verb}::{uri}` shape has to match what the route analyzer
+     * builds. Rule 2 forbids importing that package, so the node ID
+     * convention is the contract, and the graph-join test is what holds
+     * the two to it.
+     */
+    private function routeOf(MethodCall|StaticCall $call): ?string
+    {
+        $node = $call;
+
+        while (true) {
+            if ($node instanceof StaticCall) {
+                if (!$node->class instanceof Name || $node->class->getLast() !== 'Route') {
+                    return null;
+                }
+
+                if (!$node->name instanceof Identifier) {
+                    return null;
+                }
+
+                $verb = strtolower($node->name->toString());
+
+                if (!in_array($verb, self::VERBS, true)) {
+                    return null;
+                }
+
+                // Route::match(['get','post'], $uri, ...) puts the URI second.
+                $uri = $verb === 'match'
+                    ? $this->stringArg($node, 1)
+                    : $this->stringArg($node, 0);
+
+                if ($uri === null) {
+                    return null;
+                }
+
+                if ($verb === 'match') {
+                    $verbs = $this->argValue($node, 0);
+                    $methods = $verbs === null ? [] : $this->stringsOf($verbs);
+                } else {
+                    $methods = [$verb];
+                }
+
+                if ($methods === []) {
+                    return null;
+                }
+
+                return strtolower(implode('|', $methods)) . '::' . $uri;
+            }
+
+            // Only a MethodCall is left: the StaticCall branch above returns.
+            $next = $node->var;
+
+            if (!$next instanceof MethodCall && !$next instanceof StaticCall) {
+                return null;
+            }
+
+            $node = $next;
+        }
+    }
+
+    private function stringArg(StaticCall $call, int $index): ?string
+    {
+        $value = $this->argValue($call, $index);
+
+        return $value instanceof String_ && $value->value !== '' ? $value->value : null;
+    }
+
+    private function argValue(StaticCall $call, int $index): ?Expr
+    {
+        $position = 0;
+
+        foreach ($call->args as $arg) {
+            if (!$arg instanceof Arg) {
+                continue;
+            }
+
+            if ($position === $index) {
+                return $arg->value;
+            }
+
+            $position++;
+        }
+
+        return null;
     }
 
     /**

@@ -667,22 +667,24 @@ final class PolicyAnalyzer implements AnalyzerInterface
      */
     private function checkEdges(string $target, array $checks): array
     {
-        $byClass = [];
+        // Grouped by source node, not by class: two routes in one file are
+        // two sources, while every check in one class is one edge.
+        $bySource = [];
 
         foreach ($checks as $check) {
-            $byClass[$check->class] ??= [];
-            $byClass[$check->class][] = $check;
-        }
-
-        $edges = [];
-
-        foreach ($byClass as $class => $mine) {
-            $source = $this->checkerId($class);
+            $source = $this->sourceId($check);
 
             if ($source === null) {
                 continue;
             }
 
+            $bySource[$source] ??= [];
+            $bySource[$source][] = $check;
+        }
+
+        $edges = [];
+
+        foreach ($bySource as $source => $mine) {
             $abilities = [];
 
             foreach ($mine as $check) {
@@ -725,6 +727,23 @@ final class PolicyAnalyzer implements AnalyzerInterface
         }
 
         return null;
+    }
+
+    /**
+     * The node a check starts from.
+     *
+     * A check written in a class body starts at that class. One written on
+     * a route starts at the route itself, which is the only way a policy
+     * authorized by `can:` middleware alone gets anything pointing at it —
+     * the route file is not a class and has no node of its own.
+     */
+    private function sourceId(AbilityCheck $check): ?string
+    {
+        if ($check->route !== null) {
+            return NodeType::Route->id($check->route);
+        }
+
+        return $this->checkerId($check->class);
     }
 
     /**

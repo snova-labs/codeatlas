@@ -81,12 +81,7 @@ describe('nine analyzers over one app', function (): void {
         expect($seen)->toBeGreaterThan(0);
     });
 
-    it('leaves only framework middleware aliases unresolved', function (): void {
-        // `can` is one of Laravel's built-in aliases: the app references it
-        // without registering it, so the middleware analyzer has no class to
-        // point at. That is a true statement about the app, and the only
-        // endpoint in the merged graph that no analyzer produces. Anything
-        // else appearing here is a regression.
+    it('leaves no dangling endpoint of any kind', function (): void {
         $graph = nineAnalyzerGraph();
         $dangling = [];
 
@@ -98,7 +93,7 @@ describe('nine analyzers over one app', function (): void {
             }
         }
 
-        expect(array_keys($dangling))->toBe(['middleware::can']);
+        expect(array_keys($dangling))->toBe([]);
     });
 
     it('runs route to controller to policy to model, across four analyzers', function (): void {
@@ -135,6 +130,27 @@ describe('nine analyzers over one app', function (): void {
         );
 
         expect($toPolicy)->not->toBeEmpty();
+    });
+
+    it("matches the route analyzer's node IDs for a can: check", function (): void {
+        // This analyzer builds `route::{verb}::{uri}` itself, because rule 2
+        // forbids importing the route package. Nothing but this assertion
+        // holds the two to the same convention: get it wrong and the edge
+        // points at a node that does not exist.
+        $graph = nineAnalyzerGraph();
+        $fromRoutes = [];
+
+        foreach ($graph->edges() as $edge) {
+            if (str_starts_with($edge->source(), 'route::') && str_starts_with($edge->target(), 'policy::')) {
+                $fromRoutes[] = $edge->source();
+            }
+        }
+
+        expect($fromRoutes)->not->toBeEmpty();
+
+        foreach ($fromRoutes as $source) {
+            expect($graph->hasNode($source))->toBeTrue();
+        }
     });
 
     it('finds a policy that only route middleware authorizes', function (): void {

@@ -93,6 +93,67 @@ describe('RouteCheckExtractor', function (): void {
         expect($checks[0]->subject)->toBeNull();
     });
 
+    it("names the route the check sits on, as the route analyzer's qualifier", function (): void {
+        // Without this the check is real but edgeless, and a policy
+        // authorized only by route middleware floats in the graph.
+        $checks = routeChecks(
+            <<<'PHP'
+            <?php
+            Route::get('/invoices/{invoice}', [C::class, 'show'])->middleware('can:view,invoice');
+            PHP,
+            ['Invoice' => 'App\Models\Invoice'],
+        );
+
+        expect($checks[0]->route)->toBe('get::/invoices/{invoice}');
+    });
+
+    it('finds the route through a longer chain of calls', function (): void {
+        $checks = routeChecks(<<<'PHP'
+            <?php
+            Route::post('/orders', [C::class, 'store'])
+                ->name('orders.store')
+                ->middleware('can:create,App\Models\Order')
+                ->withoutMiddleware('throttle');
+            PHP);
+
+        expect($checks[0]->route)->toBe('post::/orders');
+    });
+
+    it('reads the verbs and URI of a matched route', function (): void {
+        $checks = routeChecks(<<<'PHP'
+            <?php
+            Route::match(['get', 'post'], '/orders/{order}', [C::class, 'show'])->can('view', 'order');
+            PHP, ['Order' => 'App\Models\Order']);
+
+        expect($checks[0]->route)->toBe('get|post::/orders/{order}');
+    });
+
+    it('finds the route inside a group', function (): void {
+        $checks = routeChecks(<<<'PHP'
+            <?php
+            Route::middleware('auth')->group(function (): void {
+                Route::get('/tags', [C::class, 'index'])->can('viewAny', 'tag');
+            });
+            PHP, ['Tag' => 'App\Models\Tag']);
+
+        expect($checks[0]->route)->toBe('get::/tags');
+    });
+
+    it('leaves the route null when the chain does not start at a route', function (): void {
+        // A `can:` on a group rather than a route authorizes every route in
+        // it; naming one would be wrong, so none is named.
+        $checks = routeChecks(<<<'PHP'
+            <?php
+            Route::middleware('can:view-reports')->group(function (): void {
+                Route::get('/reports', [C::class, 'index']);
+            });
+            PHP);
+
+        expect($checks)->toHaveCount(1);
+        expect($checks[0]->ability)->toBe('view-reports');
+        expect($checks[0]->route)->toBeNull();
+    });
+
     it('ignores middleware that is not an authorization check', function (): void {
         $checks = routeChecks(<<<'PHP'
             <?php

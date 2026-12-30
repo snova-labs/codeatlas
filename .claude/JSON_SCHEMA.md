@@ -769,6 +769,7 @@ would float in the graph with nothing pointing into it.
                     "style": "authorize",
                     "subject": "App\\Models\\Order",
                     "enforces": true,
+                    "route": null,
                     "line": 32
                 }
             ],
@@ -846,18 +847,27 @@ informs a branch, so an ignored result is a bug the graph can show.
 | `can`            | `$user->can('view', $order)`       | no      |
 | `cannot`         | `$user->cannot('view', $order)`    | no      |
 | `middleware`     | `->middleware('can:view,order')`   | yes     |
+| `middleware`     | `->middleware('can:view,order')`   | yes     |
 
 #### Policy and gate edges
 
 - `Authorizes`: `policy::{fqcn}` → `model::{fqcn}`, one per policy with a
   model. Labelled `model` when declared and `model (inferred)` when read
   from convention, so a guess never reads as a fact.
-- `Calls`: the checking class → `policy::{fqcn}`, one edge per checking
-  class rather than per call site, labelled with the ability or a count.
-  `Edge::make` derives identity from source, target and type, so two edges
-  between the same pair would collapse and lose a label.
+- `Calls`: the checking node → `policy::{fqcn}` or `gate::{ability}`, one
+  edge per checking node rather than per call site, labelled with the
+  ability or a count. `Edge::make` derives identity from source, target and
+  type, so two edges between the same pair would collapse and lose a label.
+- A `can:` route middleware check starts at the route, not at the route
+  file: `route::{verb}::{uri}` → `policy::{fqcn}`. A route file is not a
+  class and has no node, so without this a policy authorized only by
+  middleware would have nothing pointing at it — which is exactly the
+  finding worth seeing. The `route` field on the check carries the
+  qualifier, and `null` there means the check sits in a class body.
+- `Calls`: `gate::{ability}` → `policy::{fqcn}` when a gate is backed by a
+  policy method, labelled with the method name. A policy behind a gate that
+  something checks is reached, so it is not reported as unchecked.
 - A gate emits no `Authorizes` edge: a gate ability is not model-scoped.
-  Gates are reached through `Calls` edges from the classes that check them.
 
 ### Schedule Result
 

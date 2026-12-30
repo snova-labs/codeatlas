@@ -84,11 +84,7 @@ describe('eight analyzers over one app', function (): void {
         expect($jobs)->toBeGreaterThan(0);
     });
 
-    it('leaves only a framework middleware alias unresolved', function (): void {
-        // `can` is a Laravel built-in alias: the demo app authorizes a route
-        // with it without registering it, so the middleware analyzer has no
-        // class to point at. That is a true statement about the app, and the
-        // only endpoint here that no analyzer produces.
+    it('leaves no dangling endpoint of any kind', function (): void {
         $graph = eightAnalyzerGraph();
         $dangling = [];
 
@@ -100,7 +96,7 @@ describe('eight analyzers over one app', function (): void {
             }
         }
 
-        expect(array_keys($dangling))->toBe(['middleware::can']);
+        expect(array_keys($dangling))->toBe([]);
     });
 
     it('runs service to job to event, across three analyzers', function (): void {
