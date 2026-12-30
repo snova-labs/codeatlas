@@ -40,7 +40,7 @@
       "pnpm --filter @codeatlas/web exec prettier --write"
     ],
     "*.{json,md,yml,yaml}": [
-      "pnpm --filter @codeatlas/web exec prettier --write"
+      "prettier --write"
     ]
   }
 }
