@@ -49,7 +49,23 @@ describe('CodeAtlasFactory', function (): void {
         );
 
         expect($result->context->framework)->toBe('laravel');
-        expect($result->graph->nodeCount())->toBe(5);
+
+        // Named rather than counted: a count of 6 is satisfied by any six
+        // nodes, so it would not notice the right number of wrong ones.
+        $ids = array_map(fn($n): string => $n->id(), $result->graph->nodes());
+        sort($ids);
+
+        expect($ids)->toBe([
+            'controller::App\Http\Controllers\UserController',
+            // This app has no bootstrap/app.php, so nothing in it declares
+            // `auth`; the route names Laravel's own alias and the middleware
+            // analyzer resolves it to the framework class.
+            'middleware::auth',
+            'route::get::/',
+            'route::get::/api/users',
+            'route::get::/users',
+            'route::post::/users',
+        ]);
         expect($result->errorCount())->toBe(0);
         expect($result->exports)->toHaveKey('json');
     });

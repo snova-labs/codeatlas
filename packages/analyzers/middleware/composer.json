@@ -1,6 +1,6 @@
 {
   "name": "codeatlas/analyzer-middleware",
-  "description": "CodeAtlas middleware analyzer — extracts middleware classes, aliases, groups, and priority from Laravel applications.",
+  "description": "CodeAtlas middleware analyzer \u2014 extracts middleware classes, aliases, groups, and priority from Laravel applications.",
   "type": "library",
   "license": "MIT",
   "keywords": [
@@ -34,6 +34,7 @@
     "psr/log": "^3.0"
   },
   "require-dev": {
+    "laravel/framework": "^11.0 || ^12.0",
     "pestphp/pest": "^3.5"
   },
   "autoload": {

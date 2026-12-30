@@ -1,0 +1,6 @@
+{
+  "name": "fixture/framework-aliases",
+  "require": {
+    "laravel/framework": "^11.0"
+  }
+}

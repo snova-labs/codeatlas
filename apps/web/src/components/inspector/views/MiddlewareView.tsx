@@ -13,6 +13,9 @@ export function MiddlewareView({ meta }: { meta: MiddlewareMetadata }): React.JS
       {meta.groups.length > 0 && <Row label="Groups" value={meta.groups.join(', ')} />}
       {meta.priority !== null && <Row label="Priority" value={String(meta.priority)} />}
       <Row label="Global" value={meta.global ? 'yes' : 'no'} />
+      {meta.framework && (
+        <Row label="Source" value="Laravel built-in — not registered by this app" />
+      )}
     </>
   );
 }

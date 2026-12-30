@@ -112,7 +112,8 @@
                     "parameters": [],
                     "groups": [],
                     "priority": null,
-                    "global": false
+                    "global": false,
+                    "framework": false
                 },
                 "tags": [
                     "aliased"
@@ -1779,7 +1780,7 @@
             "middleware": 1,
             "groups": 0,
             "aliases": 1,
-            "files_analyzed": 2,
+            "files_analyzed": 3,
             "files_skipped": 0
         },
         "controllers": {

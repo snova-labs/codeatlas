@@ -144,6 +144,13 @@ export interface MiddlewareMetadata {
   groups: string[];
   priority: number | null;
   global: boolean;
+  /**
+   * True when Laravel supplies this middleware and the application never
+   * registered it. Such a node has a real class but no file in the scanned
+   * project, so the UI says where it comes from rather than leaving the
+   * missing source looking like a gap in the analysis.
+   */
+  framework: boolean;
 }
 
 export function isMiddlewareMetadata(
