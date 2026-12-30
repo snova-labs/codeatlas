@@ -261,7 +261,11 @@ final class DispatchExtractor
      * Scans all of them rather than only the first, because dispatchIf
      * puts its condition ahead of the job.
      *
-     * @param array<int, Arg|\PhpParser\Node\VariadicPlaceholder> $args
+     * Keyed arbitrarily rather than by position: a named argument gives
+     * getArgs() a string key, and this only iterates — foreach keeps
+     * insertion order whatever the keys are.
+     *
+     * @param array<Arg|\PhpParser\Node\VariadicPlaceholder> $args
      */
     private function firstInstantiated(array $args): ?string
     {
