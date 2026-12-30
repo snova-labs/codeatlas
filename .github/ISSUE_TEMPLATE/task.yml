@@ -45,7 +45,7 @@ body:
       value: |
         - [ ] 
         - [ ] 
-        - [ ] 
+        - [ ]
     validations:
       required: true
   - type: textarea

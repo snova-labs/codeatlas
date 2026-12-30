@@ -1,38 +1,34 @@
 {
-    "preset": "per",
-    "rules": {
-        "blank_line_before_statement": {
-            "statements": ["return"]
-        },
-        "concat_space": {
-            "spacing": "one"
-        },
-        "declare_strict_types": true,
-        "fully_qualified_strict_types": true,
-        "global_namespace_import": {
-            "import_classes": true,
-            "import_constants": true,
-            "import_functions": true
-        },
-        "ordered_imports": {
-            "sort_algorithm": "alpha",
-            "imports_order": ["class", "function", "const"]
-        },
-        "no_unused_imports": true,
-        "trailing_comma_in_multiline": {
-            "elements": ["arrays", "arguments", "parameters", "match"]
-        },
-        "single_quote": true,
-        "final_class": false,
-        "phpdoc_align": {
-            "align": "left"
-        },
-        "phpdoc_separation": true,
-        "phpdoc_trim": true
+  "preset": "per",
+  "rules": {
+    "blank_line_before_statement": {
+      "statements": ["return"]
     },
-    "exclude": [
-        "vendor",
-        "node_modules",
-        "storage"
-    ]
+    "concat_space": {
+      "spacing": "one"
+    },
+    "declare_strict_types": true,
+    "fully_qualified_strict_types": true,
+    "global_namespace_import": {
+      "import_classes": true,
+      "import_constants": true,
+      "import_functions": true
+    },
+    "ordered_imports": {
+      "sort_algorithm": "alpha",
+      "imports_order": ["class", "function", "const"]
+    },
+    "no_unused_imports": true,
+    "trailing_comma_in_multiline": {
+      "elements": ["arrays", "arguments", "parameters", "match"]
+    },
+    "single_quote": true,
+    "final_class": false,
+    "phpdoc_align": {
+      "align": "left"
+    },
+    "phpdoc_separation": true,
+    "phpdoc_trim": true
+  },
+  "exclude": ["vendor", "node_modules", "storage"]
 }

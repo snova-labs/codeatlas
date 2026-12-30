@@ -133,6 +133,7 @@ Before submitting code, verify:
 ## Reporting Issues
 
 Use the GitHub issue templates:
+
 - **Bug:** something broken, include reproduction steps
 - **Feature:** a new capability, describe the use case
 - **Task:** an implementation task, reference the phase/milestone
