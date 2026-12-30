@@ -108,11 +108,12 @@ CodeAtlas\Exporters\*\       → packages/exporters/*/src/
 
 ## Current Phase
 
-> **Phase 7 — Models (v0.4.0, in progress)**
+> **Phase 7 — Authorization (v0.4.0, in progress)**
 > Shipped: v0.1.0 routes, v0.2.0 middleware + controllers, v0.3.0 services +
-> repositories. Six analyzers with the model analyzer merged; `model::`
-> endpoints are real nodes, and `event::` is now the only synthesized
-> placeholder, pending the event analyzer.
+> repositories. Merged since: models, the layered graph layout, events, the
+> Prettier gate, jobs and the split-workflow guard. Nine analyzers with the
+> policy analyzer; `policy::` and `gate::` endpoints are real nodes, and the
+> merged graph synthesizes nothing at all.
 > See ROADMAP.md and TASKS.md for details.
 
 ## Related Documents

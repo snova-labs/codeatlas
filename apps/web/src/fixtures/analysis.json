@@ -19,7 +19,8 @@
             "repositories",
             "models",
             "events",
-            "jobs"
+            "jobs",
+            "policies"
         ]
     },
     "graph": {
@@ -95,6 +96,116 @@
                 ]
             },
             {
+                "id": "route::get::/orders/{order}",
+                "type": "route",
+                "label": "GET /orders/{order}",
+                "group": null,
+                "file": {
+                    "path": "routes/web.php",
+                    "absolute_path": "/demo/atlas-demo/routes/web.php",
+                    "type": "route",
+                    "line_start": 11,
+                    "line_end": null
+                },
+                "metadata": {
+                    "uri": "/orders/{order}",
+                    "methods": [
+                        "GET"
+                    ],
+                    "name": "orders.show",
+                    "controller": "App\\Http\\Controllers\\OrderController",
+                    "action": "show",
+                    "is_closure": false,
+                    "middleware": [
+                        "auth"
+                    ],
+                    "prefix": null,
+                    "domain": null,
+                    "where": [],
+                    "parameters": [
+                        "order"
+                    ],
+                    "line": 11
+                },
+                "tags": [
+                    "has-middleware",
+                    "named"
+                ]
+            },
+            {
+                "id": "route::get::/invoices/{invoice}",
+                "type": "route",
+                "label": "GET /invoices/{invoice}",
+                "group": null,
+                "file": {
+                    "path": "routes/web.php",
+                    "absolute_path": "/demo/atlas-demo/routes/web.php",
+                    "type": "route",
+                    "line_start": 15,
+                    "line_end": null
+                },
+                "metadata": {
+                    "uri": "/invoices/{invoice}",
+                    "methods": [
+                        "GET"
+                    ],
+                    "name": "invoices.show",
+                    "controller": "App\\Http\\Controllers\\OrderController",
+                    "action": "index",
+                    "is_closure": false,
+                    "middleware": [
+                        "auth",
+                        "can:view,invoice"
+                    ],
+                    "prefix": null,
+                    "domain": null,
+                    "where": [],
+                    "parameters": [
+                        "invoice"
+                    ],
+                    "line": 15
+                },
+                "tags": [
+                    "has-middleware",
+                    "named"
+                ]
+            },
+            {
+                "id": "route::get::/reports",
+                "type": "route",
+                "label": "GET /reports",
+                "group": null,
+                "file": {
+                    "path": "routes/web.php",
+                    "absolute_path": "/demo/atlas-demo/routes/web.php",
+                    "type": "route",
+                    "line_start": 19,
+                    "line_end": null
+                },
+                "metadata": {
+                    "uri": "/reports",
+                    "methods": [
+                        "GET"
+                    ],
+                    "name": "reports.index",
+                    "controller": "App\\Http\\Controllers\\OrderController",
+                    "action": "reports",
+                    "is_closure": false,
+                    "middleware": [
+                        "auth"
+                    ],
+                    "prefix": null,
+                    "domain": null,
+                    "where": [],
+                    "parameters": [],
+                    "line": 19
+                },
+                "tags": [
+                    "has-middleware",
+                    "named"
+                ]
+            },
+            {
                 "id": "middleware::auth",
                 "type": "middleware",
                 "label": "auth",
@@ -120,6 +231,25 @@
                 ]
             },
             {
+                "id": "middleware::can",
+                "type": "middleware",
+                "label": "can",
+                "group": null,
+                "file": null,
+                "metadata": {
+                    "alias": "can",
+                    "fqcn": "Illuminate\\Auth\\Middleware\\Authorize",
+                    "parameters": [],
+                    "groups": [],
+                    "priority": null,
+                    "global": false,
+                    "framework": false
+                },
+                "tags": [
+                    "aliased"
+                ]
+            },
+            {
                 "id": "controller::App\\Http\\Controllers\\OrderController",
                 "type": "controller",
                 "label": "OrderController",
@@ -128,7 +258,7 @@
                     "path": "app/Http/Controllers/OrderController.php",
                     "absolute_path": "/demo/atlas-demo/app/Http/Controllers/OrderController.php",
                     "type": "controller",
-                    "line_start": 10,
+                    "line_start": 12,
                     "line_end": null
                 },
                 "metadata": {
@@ -152,8 +282,33 @@
                             ],
                             "return_type": null,
                             "attributes": [],
-                            "line_start": 14,
-                            "line_end": 17
+                            "line_start": 16,
+                            "line_end": 21
+                        },
+                        {
+                            "name": "show",
+                            "visibility": "public",
+                            "parameters": [
+                                {
+                                    "name": "order",
+                                    "type": "App\\Models\\Order",
+                                    "nullable": false,
+                                    "default": null
+                                }
+                            ],
+                            "return_type": null,
+                            "attributes": [],
+                            "line_start": 23,
+                            "line_end": 28
+                        },
+                        {
+                            "name": "reports",
+                            "visibility": "public",
+                            "parameters": [],
+                            "return_type": null,
+                            "attributes": [],
+                            "line_start": 30,
+                            "line_end": 37
                         },
                         {
                             "name": "store",
@@ -168,8 +323,8 @@
                             ],
                             "return_type": null,
                             "attributes": [],
-                            "line_start": 19,
-                            "line_end": 22
+                            "line_start": 39,
+                            "line_end": 42
                         }
                     ],
                     "dependencies": [
@@ -1260,6 +1415,264 @@
                     "queued",
                     "batchable"
                 ]
+            },
+            {
+                "id": "policy::App\\Policies\\OrderPolicy",
+                "type": "policy",
+                "label": "OrderPolicy",
+                "group": "App\\Policies",
+                "file": {
+                    "path": "app/Policies/OrderPolicy.php",
+                    "absolute_path": "/demo/atlas-demo/app/Policies/OrderPolicy.php",
+                    "type": "policy",
+                    "line_start": 10,
+                    "line_end": 34
+                },
+                "metadata": {
+                    "id": "policy::App\\Policies\\OrderPolicy",
+                    "fqcn": "App\\Policies\\OrderPolicy",
+                    "name": "OrderPolicy",
+                    "namespace": "App\\Policies",
+                    "model": "App\\Models\\Order",
+                    "model_source": "registered",
+                    "registered": true,
+                    "abilities": [
+                        {
+                            "name": "viewAny",
+                            "visibility": "public",
+                            "parameters": [
+                                {
+                                    "name": "customer",
+                                    "type": "App\\Models\\Customer",
+                                    "nullable": false,
+                                    "default": null
+                                }
+                            ],
+                            "return_type": "bool",
+                            "attributes": [],
+                            "line_start": 20,
+                            "line_end": 23
+                        },
+                        {
+                            "name": "view",
+                            "visibility": "public",
+                            "parameters": [
+                                {
+                                    "name": "customer",
+                                    "type": "App\\Models\\Customer",
+                                    "nullable": false,
+                                    "default": null
+                                },
+                                {
+                                    "name": "order",
+                                    "type": "App\\Models\\Order",
+                                    "nullable": false,
+                                    "default": null
+                                }
+                            ],
+                            "return_type": "bool",
+                            "attributes": [],
+                            "line_start": 25,
+                            "line_end": 28
+                        },
+                        {
+                            "name": "create",
+                            "visibility": "public",
+                            "parameters": [
+                                {
+                                    "name": "customer",
+                                    "type": "App\\Models\\Customer",
+                                    "nullable": false,
+                                    "default": null
+                                }
+                            ],
+                            "return_type": "bool",
+                            "attributes": [],
+                            "line_start": 30,
+                            "line_end": 33
+                        }
+                    ],
+                    "before_hook": true,
+                    "after_hook": false,
+                    "checked_by": [
+                        "App\\Http\\Controllers\\OrderController"
+                    ],
+                    "checks": [
+                        {
+                            "class": "App\\Http\\Controllers\\OrderController",
+                            "method": "index",
+                            "ability": "viewAny",
+                            "style": "authorize",
+                            "subject": "App\\Models\\Order",
+                            "enforces": true,
+                            "route": null,
+                            "line": 18
+                        },
+                        {
+                            "class": "App\\Http\\Controllers\\OrderController",
+                            "method": "show",
+                            "ability": "view",
+                            "style": "authorize",
+                            "subject": "App\\Models\\Order",
+                            "enforces": true,
+                            "route": null,
+                            "line": 25
+                        }
+                    ],
+                    "unimplemented_abilities": [],
+                    "unchecked_abilities": [
+                        "create"
+                    ],
+                    "parent": null,
+                    "interfaces": [],
+                    "traits": [],
+                    "abstract": false,
+                    "line_start": 10,
+                    "line_end": 34,
+                    "backs_gate": false
+                },
+                "tags": [
+                    "has-before-hook"
+                ]
+            },
+            {
+                "id": "policy::App\\Policies\\InvoicePolicy",
+                "type": "policy",
+                "label": "InvoicePolicy",
+                "group": "App\\Policies",
+                "file": {
+                    "path": "app/Policies/InvoicePolicy.php",
+                    "absolute_path": "/demo/atlas-demo/app/Policies/InvoicePolicy.php",
+                    "type": "policy",
+                    "line_start": 14,
+                    "line_end": 25
+                },
+                "metadata": {
+                    "id": "policy::App\\Policies\\InvoicePolicy",
+                    "fqcn": "App\\Policies\\InvoicePolicy",
+                    "name": "InvoicePolicy",
+                    "namespace": "App\\Policies",
+                    "model": "App\\Models\\Invoice",
+                    "model_source": "type_hint",
+                    "registered": false,
+                    "abilities": [
+                        {
+                            "name": "view",
+                            "visibility": "public",
+                            "parameters": [
+                                {
+                                    "name": "customer",
+                                    "type": "App\\Models\\Customer",
+                                    "nullable": false,
+                                    "default": null
+                                },
+                                {
+                                    "name": "invoice",
+                                    "type": "App\\Models\\Invoice",
+                                    "nullable": false,
+                                    "default": null
+                                }
+                            ],
+                            "return_type": "bool",
+                            "attributes": [],
+                            "line_start": 16,
+                            "line_end": 19
+                        },
+                        {
+                            "name": "download",
+                            "visibility": "public",
+                            "parameters": [
+                                {
+                                    "name": "customer",
+                                    "type": "App\\Models\\Customer",
+                                    "nullable": false,
+                                    "default": null
+                                },
+                                {
+                                    "name": "invoice",
+                                    "type": "App\\Models\\Invoice",
+                                    "nullable": false,
+                                    "default": null
+                                }
+                            ],
+                            "return_type": "bool",
+                            "attributes": [],
+                            "line_start": 21,
+                            "line_end": 24
+                        }
+                    ],
+                    "before_hook": false,
+                    "after_hook": false,
+                    "checked_by": [
+                        "web.php"
+                    ],
+                    "checks": [
+                        {
+                            "class": "web.php",
+                            "method": null,
+                            "ability": "view",
+                            "style": "middleware",
+                            "subject": "App\\Models\\Invoice",
+                            "enforces": true,
+                            "route": "get::/invoices/{invoice}",
+                            "line": 15
+                        }
+                    ],
+                    "unimplemented_abilities": [],
+                    "unchecked_abilities": [
+                        "download"
+                    ],
+                    "parent": null,
+                    "interfaces": [],
+                    "traits": [],
+                    "abstract": false,
+                    "line_start": 14,
+                    "line_end": 25,
+                    "backs_gate": false
+                },
+                "tags": [
+                    "convention-only"
+                ]
+            },
+            {
+                "id": "gate::view-reports",
+                "type": "gate",
+                "label": "view-reports",
+                "group": "App\\Providers\\AppServiceProvider",
+                "file": {
+                    "path": "app/Providers/AppServiceProvider.php",
+                    "absolute_path": "/demo/atlas-demo/app/Providers/AppServiceProvider.php",
+                    "type": "provider",
+                    "line_start": 45,
+                    "line_end": null
+                },
+                "metadata": {
+                    "id": "gate::view-reports",
+                    "ability": "view-reports",
+                    "defined_in": "App\\Providers\\AppServiceProvider",
+                    "handler": null,
+                    "closure": true,
+                    "checked_by": [
+                        "App\\Http\\Controllers\\OrderController"
+                    ],
+                    "checks": [
+                        {
+                            "class": "App\\Http\\Controllers\\OrderController",
+                            "method": "reports",
+                            "ability": "view-reports",
+                            "style": "gate_denies",
+                            "subject": null,
+                            "enforces": false,
+                            "route": null,
+                            "line": 32
+                        }
+                    ],
+                    "line": 45
+                },
+                "tags": [
+                    "gate",
+                    "closure"
+                ]
             }
         ],
         "edges": [
@@ -1290,6 +1703,62 @@
             {
                 "id": "edge::uses_middleware::route::post::/orders->middleware::auth",
                 "source": "route::post::/orders",
+                "target": "middleware::auth",
+                "type": "uses_middleware",
+                "label": null,
+                "metadata": []
+            },
+            {
+                "id": "edge::routes_to::route::get::/orders/{order}->controller::App\\Http\\Controllers\\OrderController",
+                "source": "route::get::/orders/{order}",
+                "target": "controller::App\\Http\\Controllers\\OrderController",
+                "type": "routes_to",
+                "label": "show",
+                "metadata": []
+            },
+            {
+                "id": "edge::uses_middleware::route::get::/orders/{order}->middleware::auth",
+                "source": "route::get::/orders/{order}",
+                "target": "middleware::auth",
+                "type": "uses_middleware",
+                "label": null,
+                "metadata": []
+            },
+            {
+                "id": "edge::routes_to::route::get::/invoices/{invoice}->controller::App\\Http\\Controllers\\OrderController",
+                "source": "route::get::/invoices/{invoice}",
+                "target": "controller::App\\Http\\Controllers\\OrderController",
+                "type": "routes_to",
+                "label": "index",
+                "metadata": []
+            },
+            {
+                "id": "edge::uses_middleware::route::get::/invoices/{invoice}->middleware::auth",
+                "source": "route::get::/invoices/{invoice}",
+                "target": "middleware::auth",
+                "type": "uses_middleware",
+                "label": null,
+                "metadata": []
+            },
+            {
+                "id": "edge::uses_middleware::route::get::/invoices/{invoice}->middleware::can",
+                "source": "route::get::/invoices/{invoice}",
+                "target": "middleware::can",
+                "type": "uses_middleware",
+                "label": null,
+                "metadata": []
+            },
+            {
+                "id": "edge::routes_to::route::get::/reports->controller::App\\Http\\Controllers\\OrderController",
+                "source": "route::get::/reports",
+                "target": "controller::App\\Http\\Controllers\\OrderController",
+                "type": "routes_to",
+                "label": "reports",
+                "metadata": []
+            },
+            {
+                "id": "edge::uses_middleware::route::get::/reports->middleware::auth",
+                "source": "route::get::/reports",
                 "target": "middleware::auth",
                 "type": "uses_middleware",
                 "label": null,
@@ -1767,25 +2236,135 @@
                 "metadata": {
                     "chained": true
                 }
+            },
+            {
+                "id": "edge::authorizes::policy::App\\Policies\\OrderPolicy->model::App\\Models\\Order",
+                "source": "policy::App\\Policies\\OrderPolicy",
+                "target": "model::App\\Models\\Order",
+                "type": "authorizes",
+                "label": "model",
+                "metadata": {
+                    "model": "App\\Models\\Order",
+                    "model_source": "registered",
+                    "declared": true
+                }
+            },
+            {
+                "id": "edge::calls::controller::App\\Http\\Controllers\\OrderController->policy::App\\Policies\\OrderPolicy",
+                "source": "controller::App\\Http\\Controllers\\OrderController",
+                "target": "policy::App\\Policies\\OrderPolicy",
+                "type": "calls",
+                "label": "2 abilities",
+                "metadata": {
+                    "abilities": [
+                        "viewAny",
+                        "view"
+                    ],
+                    "checks": [
+                        {
+                            "class": "App\\Http\\Controllers\\OrderController",
+                            "method": "index",
+                            "ability": "viewAny",
+                            "style": "authorize",
+                            "subject": "App\\Models\\Order",
+                            "enforces": true,
+                            "route": null,
+                            "line": 18
+                        },
+                        {
+                            "class": "App\\Http\\Controllers\\OrderController",
+                            "method": "show",
+                            "ability": "view",
+                            "style": "authorize",
+                            "subject": "App\\Models\\Order",
+                            "enforces": true,
+                            "route": null,
+                            "line": 25
+                        }
+                    ],
+                    "enforced": true
+                }
+            },
+            {
+                "id": "edge::authorizes::policy::App\\Policies\\InvoicePolicy->model::App\\Models\\Invoice",
+                "source": "policy::App\\Policies\\InvoicePolicy",
+                "target": "model::App\\Models\\Invoice",
+                "type": "authorizes",
+                "label": "model",
+                "metadata": {
+                    "model": "App\\Models\\Invoice",
+                    "model_source": "type_hint",
+                    "declared": true
+                }
+            },
+            {
+                "id": "edge::calls::route::get::/invoices/{invoice}->policy::App\\Policies\\InvoicePolicy",
+                "source": "route::get::/invoices/{invoice}",
+                "target": "policy::App\\Policies\\InvoicePolicy",
+                "type": "calls",
+                "label": "view",
+                "metadata": {
+                    "abilities": [
+                        "view"
+                    ],
+                    "checks": [
+                        {
+                            "class": "web.php",
+                            "method": null,
+                            "ability": "view",
+                            "style": "middleware",
+                            "subject": "App\\Models\\Invoice",
+                            "enforces": true,
+                            "route": "get::/invoices/{invoice}",
+                            "line": 15
+                        }
+                    ],
+                    "enforced": true
+                }
+            },
+            {
+                "id": "edge::calls::controller::App\\Http\\Controllers\\OrderController->gate::view-reports",
+                "source": "controller::App\\Http\\Controllers\\OrderController",
+                "target": "gate::view-reports",
+                "type": "calls",
+                "label": "view-reports",
+                "metadata": {
+                    "abilities": [
+                        "view-reports"
+                    ],
+                    "checks": [
+                        {
+                            "class": "App\\Http\\Controllers\\OrderController",
+                            "method": "reports",
+                            "ability": "view-reports",
+                            "style": "gate_denies",
+                            "subject": null,
+                            "enforces": false,
+                            "route": null,
+                            "line": 32
+                        }
+                    ],
+                    "enforced": false
+                }
             }
         ]
     },
     "results": {
         "routes": {
-            "routes": 2,
+            "routes": 5,
             "files_analyzed": 1,
             "files_skipped": 0
         },
         "middleware": {
-            "middleware": 1,
+            "middleware": 2,
             "groups": 0,
-            "aliases": 1,
+            "aliases": 2,
             "files_analyzed": 3,
             "files_skipped": 0
         },
         "controllers": {
             "controllers": 1,
-            "methods": 2,
+            "methods": 4,
             "files_analyzed": 1,
             "files_skipped": 0
         },
@@ -1835,6 +2414,23 @@
             "chains": 1,
             "batches": 0,
             "files_analyzed": 16,
+            "files_skipped": 0
+        },
+        "policies": {
+            "policies": 2,
+            "gates": 1,
+            "abilities": 5,
+            "checks": 4,
+            "unresolved_checks": 0,
+            "policies_checked": 2,
+            "policies_never_checked": 0,
+            "policies_registered": 1,
+            "policies_with_before_hook": 1,
+            "policies_advisory_only": 0,
+            "models_inferred": 0,
+            "unimplemented_abilities": 0,
+            "gates_never_checked": 0,
+            "files_analyzed": 17,
             "files_skipped": 0
         }
     },

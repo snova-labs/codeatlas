@@ -8,9 +8,11 @@ import { Row } from './primitives';
 import { ControllerView } from './views/ControllerView';
 import { MiddlewareView } from './views/MiddlewareView';
 import { EventView } from './views/EventView';
+import { GateView } from './views/GateView';
 import { JobView } from './views/JobView';
 import { ListenerView } from './views/ListenerView';
 import { ModelView } from './views/ModelView';
+import { PolicyView } from './views/PolicyView';
 import { RepositoryView } from './views/RepositoryView';
 import { RouteView } from './views/RouteView';
 import { ServiceView } from './views/ServiceView';
@@ -18,7 +20,9 @@ import {
   isControllerMetadata,
   isMiddlewareMetadata,
   isEventMetadata,
+  isGateMetadata,
   isJobMetadata,
+  isPolicyMetadata,
   isListenerMetadata,
   isModelMetadata,
   isRepositoryMetadata,
@@ -80,6 +84,18 @@ function TypedView({ node }: { node: AnalysisNode }): React.JSX.Element {
         return <ListenerView meta={meta} />;
       }
       break;
+    case 'policy':
+      if (isPolicyMetadata(meta)) {
+        return <PolicyView meta={meta} />;
+      }
+      break;
+
+    case 'gate':
+      if (isGateMetadata(meta)) {
+        return <GateView meta={meta} />;
+      }
+      break;
+
     case 'job':
       if (isJobMetadata(meta)) {
         return <JobView meta={meta} />;

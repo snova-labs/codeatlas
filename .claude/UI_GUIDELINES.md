@@ -3,6 +3,7 @@
 ## Design Philosophy
 
 CodeAtlas is a **developer tool**. The UI must be:
+
 - **Dense but not cluttered** — developers want information, not whitespace
 - **Fast** — no loading spinners for local data, instant search, sub-100ms interactions
 - **Keyboard-first** — every action has a shortcut
@@ -93,6 +94,7 @@ Listener:       #a855f7  (purple)
 Job:            #06b6d4  (cyan)
 Notification:   #ec4899  (pink)
 Policy:         #84cc16  (lime)
+Gate:           #65a30d  (dark lime)
 Command:        #64748b  (slate)
 Migration:      #78716c  (stone)
 Config:         #6b7280  (gray)

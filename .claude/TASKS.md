@@ -712,6 +712,75 @@ adding config to accommodate a formatter.
   `CLAUDE.md` sets Node 20 LTS as the floor. Either rename it or test both,
   as the PHP job already does.
 
+## Sprint 7.6 — Policy analyzer (done)
+
+The ninth analyzer. `policy::` and `gate::` endpoints are real nodes, and the
+merged graph resolves every endpoint it contains.
+
+**What it reads**
+
+Policy classes, their abilities and the `before()`/`after()` hooks; gates from
+`Gate::define()` with the policy method behind them; and checks in every form
+— `$this->authorize`, each Gate facade spelling, `$user->can/cannot`, and
+`can:` route middleware in both the string and fluent forms.
+
+**Decisions**
+
+`NodeType::Gate` was added to contracts. Without it every `Gate::define`
+ability would be reported as a policy ability nothing implements, which
+poisons the analyzer's most valuable signal. `NodeType::PolicyMethod` stays
+unused: the schema puts abilities inside the policy object, and ~30 extra
+nodes would undo the layout work of Sprint 7.1.
+
+Model pairing keeps its provenance, as the repository analyzer's does. A
+registration, an attribute and a type hint are written in the source; the
+naming convention is a resemblance CodeAtlas noticed. Only that is marked.
+In practice the convention almost never fires — any policy whose abilities
+type-hint the model resolves by type hint first — which is worth knowing when
+reading the counts.
+
+A `can:` route middleware check starts its edge at the route
+(`route::{verb}::{uri}`), not at the route file. A route file is not a class
+and has no node, so grouping checks by source node rather than by class is
+what lets a middleware-only policy be reached at all. Found by driving the
+built app: `InvoicePolicy` sat in the orphan column with nothing pointing at
+it, while its metadata correctly said `checked_by: ["web.php"]`.
+
+**Bugs this surfaced**
+
+`ParsedFile::classNames()` returns qualified names. Passing one back to
+`resolveClassName()` prepends the namespace a second time
+(`App\Models\App\Models\Comment`) — the same double-resolution bug as v0.5.0,
+in two more places. Both fixed; the two call sites that pass a short AST name
+are correct and were left alone.
+
+`CheckStyle::FormRequest` was declared and unproducible: there is no
+`FileType` for `app/Http/Requests`, so the scanner never classifies one. It
+was removed rather than shipped inert. `CheckStyle::Middleware` was inert for
+the same reason and was instead _implemented_, because omitting `can:` route
+checks produces false `never-checked` findings.
+
+`checked_by` meant two things: the DTO method returned class names while the
+exported field held full records. Split into `checked_by` (names) and `checks`
+(records).
+
+The demo app's route used Laravel's built-in `can` alias without declaring it,
+so `middleware::can` dangled in three separate join tests. The fixture already
+declares `auth` with its own class, so declaring `can` follows its own
+convention and keeps every suite on the strong claim. The underlying gap is
+recorded below.
+
+**Carried forward**
+
+- The middleware analyzer resolves aliases only from the app's own
+  registration. Laravel's built-ins (`auth`, `can`, `guest`, `signed`,
+  `throttle`, `verified`, `password.confirm`) are a finite documented set, and
+  an app that uses one without re-registering gets a node with no class. Worth
+  teaching the analyzer that set, tagged `framework`.
+- Convention-based model pairing is nearly unreachable in practice, as above.
+  If the `convention` count stays at zero across real codebases, the branch is
+  worth re-examining rather than kept for completeness.
+
 ## Sprint 7.7 — Middleware framework aliases (done)
 
 Laravel's own middleware aliases (`auth`, `can`, `verified`, `signed`,

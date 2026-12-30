@@ -25,6 +25,7 @@ describe('demo fixture contract', () => {
       'models',
       'events',
       'jobs',
+      'policies',
     ]);
     expect(doc.errors).toEqual([]);
   });
@@ -78,16 +79,67 @@ describe('demo fixture contract', () => {
       'controller',
       'event',
       'factory',
+      'gate',
       'interface',
       'job',
       'listener',
       'middleware',
       'model',
+      'policy',
       'repository',
       'route',
       'service',
       'trait',
     ]);
+  });
+
+  it('records how each policy was paired to its model', () => {
+    const sources = doc.graph.nodes
+      .filter((n) => n.type === 'policy')
+      .map((n) => n.metadata['model_source']);
+
+    // OrderPolicy is registered in the provider; InvoicePolicy is paired
+    // only by the type hint on its abilities. Both are declared, by
+    // different routes, and the graph says which.
+    expect(sources).toContain('registered');
+    expect(sources).toContain('type_hint');
+  });
+
+  it('points the route itself at the policy its middleware checks', () => {
+    // The policy analyzer builds `route::{verb}::{uri}` itself — rule 2
+    // forbids importing the route package — so this is what holds the two
+    // to one convention in the shipped fixture.
+    const edges = doc.graph.edges.filter(
+      (e) => e.source.startsWith('route::') && e.target.startsWith('policy::'),
+    );
+    const ids = new Set(doc.graph.nodes.map((n) => n.id));
+
+    expect(edges.length).toBeGreaterThan(0);
+
+    for (const e of edges) {
+      expect(ids.has(e.source)).toBe(true);
+    }
+  });
+
+  it('finds a policy that only route middleware authorizes', () => {
+    // No class body in the demo app names InvoicePolicy: it is reached
+    // through `can:view,invoice` on the route alone. A reader of the PHP
+    // classes would call this rule dead.
+    const invoice = doc.graph.nodes.find((n) => n.id === 'policy::App\\Policies\\InvoicePolicy');
+
+    expect(invoice).toBeDefined();
+    expect(invoice?.metadata['checked_by']).toContain('web.php');
+    expect(invoice?.tags).not.toContain('never-checked');
+  });
+
+  it('links a gate to the handler that decides it', () => {
+    const gate = doc.graph.nodes.find((n) => n.type === 'gate');
+
+    expect(gate).toBeDefined();
+    // Defined as a closure in the demo app, so there is no handler to read
+    // without executing it — recorded as existing, not guessed at.
+    expect(gate?.metadata['closure']).toBe(true);
+    expect(gate?.metadata['handler']).toBeNull();
   });
 
   it('gives every node a unique ID, so none is dropped or keyed twice', () => {

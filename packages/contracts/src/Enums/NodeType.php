@@ -28,6 +28,7 @@ enum NodeType: string
     case Notification = 'notification';
     case Policy = 'policy';
     case PolicyMethod = 'policy_method';
+    case Gate = 'gate';
     case Command = 'command';
     case ScheduleEntry = 'schedule_entry';
     case Migration = 'migration';
