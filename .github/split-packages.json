@@ -1,0 +1,15 @@
+{
+  "packages/contracts": "codeatlas-contracts",
+  "packages/core": "codeatlas-core",
+  "packages/scanner": "codeatlas-scanner",
+  "packages/laravel": "codeatlas-laravel",
+  "packages/analyzers/routes": "codeatlas-analyzer-routes",
+  "packages/analyzers/middleware": "codeatlas-analyzer-middleware",
+  "packages/analyzers/controllers": "codeatlas-analyzer-controllers",
+  "packages/analyzers/services": "codeatlas-analyzer-services",
+  "packages/analyzers/repositories": "codeatlas-analyzer-repositories",
+  "packages/analyzers/models": "codeatlas-analyzer-models",
+  "packages/analyzers/events": "codeatlas-analyzer-events",
+  "packages/analyzers/jobs": "codeatlas-analyzer-jobs",
+  "packages/exporters/json": "codeatlas-exporter-json"
+}
