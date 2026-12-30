@@ -11,5 +11,6 @@
   "packages/analyzers/models": "codeatlas-analyzer-models",
   "packages/analyzers/events": "codeatlas-analyzer-events",
   "packages/analyzers/jobs": "codeatlas-analyzer-jobs",
+  "packages/analyzers/policies": "codeatlas-analyzer-policies",
   "packages/exporters/json": "codeatlas-exporter-json"
 }

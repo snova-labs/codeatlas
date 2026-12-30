@@ -61,6 +61,7 @@ const TYPE_ORDER: NodeType[] = [
   'listener',
   'job',
   'notification',
+  'gate',
   'policy',
   'policy_method',
   'command',

@@ -16,7 +16,7 @@ describe('NodeType', function (): void {
             'middleware', 'middleware_group',
             'service', 'repository', 'model', 'model_relationship',
             'event', 'listener', 'job', 'notification',
-            'policy', 'policy_method', 'command', 'schedule_entry',
+            'policy', 'policy_method', 'gate', 'command', 'schedule_entry',
             'migration', 'factory', 'seeder', 'provider', 'config', 'view',
         ];
 

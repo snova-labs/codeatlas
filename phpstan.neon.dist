@@ -14,6 +14,7 @@ parameters:
         - packages/analyzers/events/src
         - packages/analyzers/jobs/src
         - packages/analyzers/models/src
+        - packages/analyzers/policies/src
         - packages/exporters/json/src
 
     tmpDir: .phpstan

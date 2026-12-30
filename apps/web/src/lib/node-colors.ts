@@ -21,6 +21,9 @@ export const NODE_COLORS: Record<NodeType, string> = {
   notification: '#ec4899',
   policy: '#84cc16',
   policy_method: '#84cc16',
+  // A gate is the same thing as a policy ability in a different form, so
+  // it shares policy's hue a shade darker rather than taking a new one.
+  gate: '#65a30d',
   command: '#64748b',
   schedule_entry: '#64748b',
   migration: '#78716c',
