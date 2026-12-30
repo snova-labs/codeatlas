@@ -46,6 +46,7 @@
     "codeatlas/analyzer-events": "@dev",
     "codeatlas/analyzer-jobs": "@dev",
     "codeatlas/analyzer-models": "@dev",
+    "codeatlas/analyzer-policies": "@dev",
     "codeatlas/exporter-json": "@dev",
     "laravel/pint": "^1.18",
     "pestphp/pest": "^3.5",
@@ -68,6 +69,7 @@
       "CodeAtlas\\Analyzers\\Events\\Tests\\": "packages/analyzers/events/tests/",
       "CodeAtlas\\Analyzers\\Jobs\\Tests\\": "packages/analyzers/jobs/tests/",
       "CodeAtlas\\Analyzers\\Models\\Tests\\": "packages/analyzers/models/tests/",
+      "CodeAtlas\\Analyzers\\Policies\\Tests\\": "packages/analyzers/policies/tests/",
       "CodeAtlas\\Exporters\\Json\\Tests\\": "packages/exporters/json/tests/"
     },
     "exclude-from-classmap": [
@@ -148,6 +150,13 @@
     {
       "type": "path",
       "url": "packages/analyzers/jobs",
+      "options": {
+        "symlink": true
+      }
+    },
+    {
+      "type": "path",
+      "url": "packages/analyzers/policies",
       "options": {
         "symlink": true
       }

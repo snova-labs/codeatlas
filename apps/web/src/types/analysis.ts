@@ -21,6 +21,7 @@ export type NodeType =
   | 'notification'
   | 'policy'
   | 'policy_method'
+  | 'gate'
   | 'command'
   | 'schedule_entry'
   | 'migration'

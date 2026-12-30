@@ -742,31 +742,122 @@ would float in the graph with nothing pointing into it.
 {
     "policies": [
         {
-            "id": "policy::App\\Policies\\UserPolicy",
-            "fqcn": "App\\Policies\\UserPolicy",
-            "name": "UserPolicy",
-            "model": "App\\Models\\User",
-            "methods": [
+            "id": "policy::App\\Policies\\OrderPolicy",
+            "fqcn": "App\\Policies\\OrderPolicy",
+            "name": "OrderPolicy",
+            "namespace": "App\\Policies",
+            "model": "App\\Models\\Order",
+            "model_source": "registered",
+            "registered": true,
+            "abilities": [
                 {
-                    "name": "viewAny",
-                    "parameters": ["App\\Models\\User"],
-                    "return_type": "bool"
-                },
-                {
-                    "name": "update",
-                    "parameters": ["App\\Models\\User", "App\\Models\\User"],
-                    "return_type": "bool"
+                    "name": "view",
+                    "parameters": ["App\\Models\\User", "App\\Models\\Order"],
+                    "return_type": "bool",
+                    "line_start": 18,
+                    "line_end": 21
                 }
             ],
+            "before_hook": true,
+            "after_hook": false,
+            "checked_by": ["App\\Http\\Controllers\\OrderController"],
+            "checks": [
+                {
+                    "class": "App\\Http\\Controllers\\OrderController",
+                    "method": "show",
+                    "ability": "view",
+                    "style": "authorize",
+                    "subject": "App\\Models\\Order",
+                    "enforces": true,
+                    "line": 32
+                }
+            ],
+            "unchecked_abilities": ["delete"],
+            "unimplemented_abilities": ["archive"],
+            "parent": null,
+            "interfaces": [],
+            "traits": ["Illuminate\\Auth\\Access\\HandlesAuthorization"],
+            "abstract": false,
             "file": {
-                "path": "app/Policies/UserPolicy.php",
-                "line_start": 8,
-                "line_end": 55
+                "path": "app/Policies/OrderPolicy.php",
+                "line_start": 12,
+                "line_end": 60
+            }
+        }
+    ],
+    "gates": [
+        {
+            "id": "gate::view-admin-dashboard",
+            "ability": "view-admin-dashboard",
+            "defined_in": "App\\Providers\\AuthServiceProvider",
+            "handler": "App\\Policies\\AdminPolicy::dashboard",
+            "closure": false,
+            "checked_by": [],
+            "checks": [],
+            "file": {
+                "path": "app/Providers/AuthServiceProvider.php",
+                "line_start": 41,
+                "line_end": 41
             }
         }
     ]
 }
 ```
+
+#### Policy fields
+
+| Field                     | Type           | Notes                                                                 |
+| ------------------------- | -------------- | --------------------------------------------------------------------- |
+| `model`                   | string \| null | The model this policy guards; `null` when nothing determined it       |
+| `model_source`            | string \| null | How `model` was determined — see below; `null` with no model          |
+| `registered`              | bool           | Named by `$policies`, `Gate::policy()` or `#[UsePolicy]`              |
+| `abilities`               | array          | Public methods other than `before`, `after` and the constructor       |
+| `before_hook`             | bool           | Declares `before()`, which can grant every ability at once            |
+| `after_hook`              | bool           | Declares `after()`                                                    |
+| `checked_by`              | array          | The classes that check this policy, each named once                   |
+| `checks`                  | array          | Every authorization check that resolves to this policy, with its line |
+| `unimplemented_abilities` | array          | Abilities checked against this policy that it declares no method for  |
+
+#### Model sources
+
+Ordered by confidence, highest first. The first that yields a result wins,
+and which one it was travels with the model.
+
+| Source       | Read from                                                    | Declared? |
+| ------------ | ------------------------------------------------------------ | --------- |
+| `registered` | `$policies` map, or `Gate::policy(Order::class, ...)`        | yes       |
+| `attribute`  | `#[UsePolicy(OrderPolicy::class)]` on the model              | yes       |
+| `type_hint`  | An ability's second parameter: `view(User $u, Order $order)` | yes       |
+| `convention` | `OrderPolicy` → `App\Models\Order`, Laravel's auto-discovery | no        |
+
+#### Check styles
+
+A check that throws stops the request; one that returns a boolean only
+informs a branch, so an ignored result is a bug the graph can show.
+
+| Style            | Written as                         | Throws? |
+| ---------------- | ---------------------------------- | ------- |
+| `authorize`      | `$this->authorize('view', $order)` | yes     |
+| `gate_authorize` | `Gate::authorize('view', $order)`  | yes     |
+| `gate_allows`    | `Gate::allows('view', $order)`     | no      |
+| `gate_denies`    | `Gate::denies('view', $order)`     | no      |
+| `gate_any`       | `Gate::any([...], $order)`         | no      |
+| `gate_none`      | `Gate::none([...], $order)`        | no      |
+| `can`            | `$user->can('view', $order)`       | no      |
+| `cannot`         | `$user->cannot('view', $order)`    | no      |
+| `middleware`     | `->middleware('can:view,order')`   | yes     |
+
+#### Policy and gate edges
+
+- `Authorizes`: `policy::{fqcn}` → `model::{fqcn}`, one per policy with a
+  model. Labelled `model` when declared and `model (inferred)` when read
+  from convention, so a guess never reads as a fact.
+- `Calls`: the checking class → `policy::{fqcn}`, one edge per checking
+  class rather than per call site, labelled with the ability or a count.
+  `Edge::make` derives identity from source, target and type, so two edges
+  between the same pair would collapse and lose a label.
+- A gate emits no `Authorizes` edge: a gate ability is not model-scoped.
+  Gates are reached through `Calls` edges from the classes that check them.
 
 ### Schedule Result
 

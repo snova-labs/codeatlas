@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b2e174ba114295ef1afc38c86d7413ef",
+    "content-hash": "53a71888f68a2d691767d0053ec93b0f",
     "packages": [],
     "packages-dev": [
         {
@@ -231,7 +231,7 @@
         },
         {
             "name": "codeatlas/analyzer-controllers",
-            "version": "dev-claude/job-analyzer",
+            "version": "dev-claude/policy-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/controllers",
@@ -294,7 +294,7 @@
         },
         {
             "name": "codeatlas/analyzer-events",
-            "version": "dev-claude/job-analyzer",
+            "version": "dev-claude/policy-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/events",
@@ -357,11 +357,11 @@
         },
         {
             "name": "codeatlas/analyzer-jobs",
-            "version": "dev-claude/job-analyzer",
+            "version": "dev-claude/policy-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/jobs",
-                "reference": "f4836b9f66d165fac769a3fd417ebb3c2d01a55a"
+                "reference": "d421144c47b06d79731e14de93ec0bf9fa8b9775"
             },
             "require": {
                 "codeatlas/contracts": "@dev",
@@ -421,7 +421,7 @@
         },
         {
             "name": "codeatlas/analyzer-middleware",
-            "version": "dev-claude/job-analyzer",
+            "version": "dev-claude/policy-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/middleware",
@@ -482,7 +482,7 @@
         },
         {
             "name": "codeatlas/analyzer-models",
-            "version": "dev-claude/job-analyzer",
+            "version": "dev-claude/policy-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/models",
@@ -545,8 +545,73 @@
             }
         },
         {
+            "name": "codeatlas/analyzer-policies",
+            "version": "dev-claude/policy-analyzer",
+            "dist": {
+                "type": "path",
+                "url": "packages/analyzers/policies",
+                "reference": "1bf8b2943773f3bcc237c5087686638e17a1291e"
+            },
+            "require": {
+                "codeatlas/contracts": "@dev",
+                "codeatlas/core": "@dev",
+                "php": "^8.3",
+                "psr/log": "^3.0"
+            },
+            "require-dev": {
+                "pestphp/pest": "^3.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "CodeAtlas\\Analyzers\\Policies\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "CodeAtlas\\Analyzers\\Policies\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jay Patel",
+                    "email": "novaprime-code@users.noreply.github.com",
+                    "homepage": "https://github.com/novaprime-code",
+                    "role": "Core Contributors"
+                },
+                {
+                    "name": "Ishwari Raut",
+                    "email": "snova-code@users.noreply.github.com",
+                    "homepage": "https://github.com/snova-code",
+                    "role": "Core Contributors"
+                }
+            ],
+            "description": "CodeAtlas policy analyzer — extracts authorization policies, gates, the models they guard, and every place an ability is checked, from Laravel applications.",
+            "keywords": [
+                "ast",
+                "authorization",
+                "codeatlas",
+                "gates",
+                "laravel",
+                "policies",
+                "static-analysis",
+                "visualization"
+            ],
+            "support": {
+                "issues": "https://github.com/snova-labs/codeatlas/issues",
+                "source": "https://github.com/snova-labs/codeatlas"
+            },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "codeatlas/analyzer-repositories",
-            "version": "dev-claude/job-analyzer",
+            "version": "dev-claude/policy-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/repositories",
@@ -677,7 +742,7 @@
         },
         {
             "name": "codeatlas/analyzer-services",
-            "version": "dev-claude/job-analyzer",
+            "version": "dev-claude/policy-analyzer",
             "dist": {
                 "type": "path",
                 "url": "packages/analyzers/services",
@@ -11268,6 +11333,7 @@
         "codeatlas/analyzer-jobs": 20,
         "codeatlas/analyzer-middleware": 20,
         "codeatlas/analyzer-models": 20,
+        "codeatlas/analyzer-policies": 20,
         "codeatlas/analyzer-repositories": 20,
         "codeatlas/analyzer-routes": 20,
         "codeatlas/analyzer-services": 20,
