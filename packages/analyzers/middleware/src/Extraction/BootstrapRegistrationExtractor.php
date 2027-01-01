@@ -61,6 +61,7 @@ final class BootstrapRegistrationExtractor
         $groups = [];
         $global = [];
         $priority = [];
+        $throttleWithRedis = false;
 
         foreach ($this->methodCallsOn($closure, $paramName) as $call) {
             $method = $call->name instanceof Identifier ? $call->name->toString() : '';
@@ -81,19 +82,25 @@ final class BootstrapRegistrationExtractor
                 case 'prependToGroup':
                     $group = isset($args[0]) ? $this->string($args[0]->value) : null;
                     if ($group !== null) {
-                        $groups[$group] = [...($groups[$group] ?? []), ...$this->classList($args[1] ?? null)];
+                        $groups[$group] = [...($groups[$group] ?? []), ...$this->entryList($args[1] ?? null)];
                     }
                     break;
 
                 case 'web':
                 case 'api':
                     foreach ($args as $arg) {
-                        $groups[$method] = [...($groups[$method] ?? []), ...$this->classList($arg)];
+                        $groups[$method] = [...($groups[$method] ?? []), ...$this->entryList($arg)];
                     }
                     break;
 
                 case 'priority':
                     $priority = $this->classList($args[0] ?? null);
+                    break;
+
+                case 'throttleWithRedis':
+                    // Changes which class the framework's `throttle` alias
+                    // resolves to, so it is a fact about this app.
+                    $throttleWithRedis = true;
                     break;
             }
         }
@@ -103,6 +110,7 @@ final class BootstrapRegistrationExtractor
             groups: array_map(array_values(...), $groups),
             global: array_values(array_unique($global)),
             priority: $priority,
+            throttleWithRedis: $throttleWithRedis,
         );
     }
 
@@ -211,6 +219,61 @@ final class BootstrapRegistrationExtractor
         }
 
         return $map;
+    }
+
+    /**
+     * Group members, which may be a class OR an alias.
+     *
+     * `appendToGroup('api', ['throttle:60,1'])` names middleware by alias,
+     * and RegistrationData documents group entries as "FQCN-or-alias" — so
+     * reading only classes, as classList does, drops a registration the
+     * application really made. The Kernel extractor has read both since it
+     * was written; this brings the bootstrap path level with it.
+     *
+     * @return list<string>
+     */
+    private function entryList(?Arg $arg): array
+    {
+        if ($arg === null) {
+            return [];
+        }
+
+        $value = $arg->value;
+
+        $single = $this->fqcn($value);
+        if ($single !== null) {
+            return [$single];
+        }
+
+        if ($value instanceof String_) {
+            return [$value->value];
+        }
+
+        if (!$value instanceof Array_) {
+            return [];
+        }
+
+        $out = [];
+
+        foreach ($value->items as $item) {
+            if (!$item instanceof ArrayItem) {
+                continue;
+            }
+
+            $fqcn = $this->fqcn($item->value);
+
+            if ($fqcn !== null) {
+                $out[] = $fqcn;
+
+                continue;
+            }
+
+            if ($item->value instanceof String_) {
+                $out[] = $item->value->value;
+            }
+        }
+
+        return $out;
     }
 
     /**

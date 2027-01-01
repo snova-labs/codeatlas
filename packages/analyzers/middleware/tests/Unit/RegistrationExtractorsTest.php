@@ -86,3 +86,40 @@ describe('KernelRegistrationExtractor — Laravel ≤10 style', function (): voi
         expect($reg->priority)->toBe(['App\\Http\\Middleware\\Authenticate']);
     });
 });
+
+describe('group members that name an alias', function (): void {
+    it('reads an alias string from appendToGroup', function (): void {
+        $parsed = (new PhpParser())->parse(mwFixtures() . '/framework-aliases/bootstrap/app.php');
+        $registration = (new BootstrapRegistrationExtractor($parsed))->extract();
+
+        // Groups are documented as holding FQCN-or-alias entries; reading
+        // only classes dropped the alias, and with it the group's edge.
+        expect($registration->groups)->toHaveKey('api')
+            ->and($registration->groups['api'])->toBe(['throttle:60,1']);
+    });
+
+    it('still reads a class entry alongside', function (): void {
+        $parsed = (new PhpParser())->parse(mwFixtures() . '/l11-app/bootstrap/app.php');
+        $registration = (new BootstrapRegistrationExtractor($parsed))->extract();
+
+        expect($registration->groups['api'])->toBe(['App\\Http\\Middleware\\ForceJsonResponse'])
+            ->and($registration->groups['web'])->toBe(['App\\Http\\Middleware\\TrackLastActivity']);
+    });
+});
+
+describe('throttleWithRedis', function (): void {
+    it('is false when the app never calls it', function (): void {
+        $parsed = (new PhpParser())->parse(mwFixtures() . '/l11-app/bootstrap/app.php');
+
+        expect((new BootstrapRegistrationExtractor($parsed))->extract()->throttleWithRedis)->toBeFalse();
+    });
+
+    it('survives a merge from either side', function (): void {
+        $plain = new CodeAtlas\Analyzers\Middleware\DTOs\RegistrationData();
+        $redis = new CodeAtlas\Analyzers\Middleware\DTOs\RegistrationData(throttleWithRedis: true);
+
+        expect($plain->merge($redis)->throttleWithRedis)->toBeTrue()
+            ->and($redis->merge($plain)->throttleWithRedis)->toBeTrue()
+            ->and($plain->merge($plain)->throttleWithRedis)->toBeFalse();
+    });
+});

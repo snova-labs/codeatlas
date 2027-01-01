@@ -28,6 +28,12 @@ final readonly class MiddlewareData
         public bool $global = false,
         public ?string $filePath = null,
         public ?int $line = null,
+        /**
+         * Supplied by Laravel rather than written in this application, so
+         * it has no file here and its absence from the source is not a
+         * gap in the analysis.
+         */
+        public bool $framework = false,
     ) {}
 
     public function label(): string
@@ -58,6 +64,7 @@ final readonly class MiddlewareData
             'groups' => $this->groups,
             'priority' => $this->priority,
             'global' => $this->global,
+            'framework' => $this->framework,
         ];
     }
 }

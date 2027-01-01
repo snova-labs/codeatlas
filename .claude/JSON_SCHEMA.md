@@ -722,6 +722,7 @@ would float in the graph with nothing pointing into it.
             "groups": ["web", "api"],
             "priority": 1,
             "global": false,
+            "framework": false,
             "used_by_routes": [
                 "route::get::/api/users",
                 "route::post::/api/users"
@@ -731,10 +732,49 @@ would float in the graph with nothing pointing into it.
                 "line_start": 8,
                 "line_end": 22
             }
+        },
+        {
+            "id": "middleware::can",
+            "alias": "can",
+            "fqcn": "Illuminate\\Auth\\Middleware\\Authorize",
+            "type": "route",
+            "parameters": [],
+            "groups": [],
+            "priority": null,
+            "global": true,
+            "framework": true,
+            "used_by_routes": ["route::get::/orders/{order}"],
+            "file": null
         }
     ]
 }
 ```
+
+#### Middleware Laravel supplies
+
+`framework: true` marks middleware that Laravel provides and the
+application never registered. A route writing `->middleware('can:view,order')`
+or `'auth'` names a real class that lives in the framework and appears in
+no scanned file, so `file` is `null` while `fqcn` still names the class.
+
+Such an entry appears only when something in the application refers to it:
+a route, or a group member such as `appendToGroup('api', ['throttle:60,1'])`.
+The alias table is not a list of nodes to emit — an application that never
+writes `precognitive` does not carry it in its map.
+
+Two names deliberately produce no entry. `subscribed` exists only when
+Laravel Spark is installed, which an application's source does not show.
+And a name that is neither the application's nor Laravel's — a deleted
+alias, or one registered somewhere CodeAtlas does not read — stays
+unresolved rather than being given an invented class.
+
+The `throttle` alias resolves to `ThrottleRequestsWithRedis` when the
+application calls `$middleware->throttleWithRedis()`, and to
+`ThrottleRequests` otherwise.
+
+Laravel 10 and earlier list these aliases in the application's own
+`app/Http/Kernel.php`, so there they are ordinary registrations and
+`framework` is `false`.
 
 ### Policies Result
 

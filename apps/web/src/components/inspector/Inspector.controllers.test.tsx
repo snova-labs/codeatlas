@@ -80,10 +80,25 @@ const doc = document({
         groups: [],
         priority: null,
         global: false,
+        framework: false,
+      },
+    }),
+    node('middleware::can', {
+      metadata: {
+        alias: 'can',
+        fqcn: 'Illuminate\\Auth\\Middleware\\Authorize',
+        parameters: [],
+        groups: [],
+        priority: null,
+        global: false,
+        framework: true,
       },
     }),
   ],
-  edges: [edge(ROUTE, 'middleware::auth', 'uses_middleware')],
+  edges: [
+    edge(ROUTE, 'middleware::auth', 'uses_middleware'),
+    edge(ROUTE, 'middleware::can', 'uses_middleware'),
+  ],
 });
 
 describe('Inspector — typed controller view', () => {
@@ -147,5 +162,31 @@ describe('Inspector — typed middleware view', () => {
 
     const connections = screen.getByLabelText('Connections');
     expect(connections.textContent).toContain(ROUTE);
+  });
+
+  it('does not claim the app registered middleware it wrote itself', () => {
+    render(<Inspector />);
+
+    expect(screen.queryByText(/Laravel built-in/)).not.toBeInTheDocument();
+  });
+});
+
+describe('Inspector — middleware Laravel supplies', () => {
+  beforeEach(() => {
+    useAnalysisStore.setState({ document: doc, loadError: null });
+    useGraphStore.setState({ selectedNodeId: 'middleware::can' });
+  });
+
+  it('says where it comes from, so the absent file is not read as a gap', () => {
+    render(<Inspector />);
+
+    expect(screen.getByText('Source')).toBeInTheDocument();
+    expect(screen.getByText(/Laravel built-in/)).toBeInTheDocument();
+  });
+
+  it('still shows the real class it resolves to', () => {
+    render(<Inspector />);
+
+    expect(screen.getByText('Illuminate\\Auth\\Middleware\\Authorize')).toBeInTheDocument();
   });
 });

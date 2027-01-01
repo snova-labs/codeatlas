@@ -9,6 +9,7 @@ use CodeAtlas\Analyzers\Middleware\DTOs\RegistrationData;
 use CodeAtlas\Analyzers\Middleware\Extraction\BootstrapRegistrationExtractor;
 use CodeAtlas\Analyzers\Middleware\Extraction\ClassExtractor;
 use CodeAtlas\Analyzers\Middleware\Extraction\KernelRegistrationExtractor;
+use CodeAtlas\Analyzers\Middleware\Extraction\RouteMiddlewareExtractor;
 use CodeAtlas\Contracts\AnalyzerInterface;
 use CodeAtlas\Contracts\Enums\EdgeType;
 use CodeAtlas\Contracts\Enums\FileType;
@@ -113,10 +114,13 @@ final class MiddlewareAnalyzer implements AnalyzerInterface
             }
         }
 
-        // 3. Merge into MiddlewareData records
-        $middleware = $this->mergeMiddleware($registration, $classes);
+        // 3. What the application refers to, which is not what it declares
+        $referenced = $this->referencedNames($context, $registration, $errors, $filesAnalyzed, $filesSkipped);
 
-        // 4. Nodes + edges
+        // 4. Merge into MiddlewareData records
+        $middleware = $this->mergeMiddleware($registration, $classes, $referenced);
+
+        // 5. Nodes + edges
         $nodes = [];
         $edges = [];
 
@@ -183,11 +187,15 @@ final class MiddlewareAnalyzer implements AnalyzerInterface
      *   - discovered but never registered → class basename (still a node;
      *     routes may reference it, and it exists in the codebase)
      *
+     *   - a framework alias the app refers to but never declares → the
+     *     alias, with the class Laravel supplies
+     *
      * @param array<string, array{fqcn: string, parameters: list<string>, line: int, file: FileReference}> $classes
+     * @param list<string> $referenced Names the application refers to
      *
      * @return list<MiddlewareData>
      */
-    private function mergeMiddleware(RegistrationData $registration, array $classes): array
+    private function mergeMiddleware(RegistrationData $registration, array $classes, array $referenced): array
     {
         /** @var array<string, MiddlewareData> $byIdentity */
         $byIdentity = [];
@@ -252,6 +260,30 @@ final class MiddlewareAnalyzer implements AnalyzerInterface
             );
         }
 
+        // Framework aliases the app uses without declaring. Laravel supplies
+        // the class; it is in no file here, so the node carries the real
+        // FQCN and no file rather than being left unproduced.
+        foreach ($referenced as $name) {
+            if (isset($byIdentity[$name]) || !FrameworkAliases::has($name)) {
+                continue;
+            }
+
+            $fqcn = FrameworkAliases::classFor($name, $registration->throttleWithRedis);
+
+            if ($fqcn === null) {
+                continue;
+            }
+
+            $byIdentity[$name] = new MiddlewareData(
+                identity: $name,
+                alias: $name,
+                fqcn: $fqcn,
+                groups: $this->groupsContaining($fqcn, $name, $registration),
+                global: false,
+                framework: true,
+            );
+        }
+
         return array_values($byIdentity);
     }
 
@@ -278,6 +310,66 @@ final class MiddlewareAnalyzer implements AnalyzerInterface
     }
 
     /**
+     * Middleware names the application refers to but may never declare.
+     *
+     * Registration says what an app sets up; this says what it uses. A
+     * route writing `->middleware('can:view,order')` names one of
+     * Laravel's own aliases, which the app does not register and which
+     * nothing else here would produce a node for — so the route
+     * analyzer's edge to `middleware::can` lands on nothing.
+     *
+     * Group entries count too: `appendToGroup('web', ['throttle:60,1'])`
+     * is a reference by alias, and the group edge targets it.
+     *
+     * @param list<AnalysisError> $errors
+     *
+     * @return list<string>
+     */
+    private function referencedNames(
+        ProjectContext $context,
+        RegistrationData $registration,
+        array &$errors,
+        int &$filesAnalyzed,
+        int &$filesSkipped,
+    ): array {
+        $names = [];
+
+        foreach ($context->filesOfType(FileType::Route) as $file) {
+            try {
+                $parsed = $this->parser->parse($file->absolutePath);
+                assert($parsed instanceof ParsedFile);
+                $filesAnalyzed++;
+            } catch (ParserException $e) {
+                $filesSkipped++;
+                $errors[] = $this->skipError($file->path, $e);
+                $this->logger->warning('Skipping unparseable route file {path}', ['path' => $file->path]);
+
+                continue;
+            }
+
+            foreach ((new RouteMiddlewareExtractor($parsed))->extract() as $name) {
+                $names[$name] = true;
+            }
+        }
+
+        foreach ($registration->groups as $members) {
+            foreach ($members as $member) {
+                if (str_contains($member, '\\')) {
+                    continue;
+                }
+
+                $name = trim(explode(':', $member, 2)[0]);
+
+                if ($name !== '') {
+                    $names[$name] = true;
+                }
+            }
+        }
+
+        return array_keys($names);
+    }
+
+    /**
      * @param array<string, array{fqcn: string, parameters: list<string>, line: int, file: FileReference}> $classes
      */
     private function middlewareNode(MiddlewareData $data, array $classes): Node
@@ -296,6 +388,10 @@ final class MiddlewareAnalyzer implements AnalyzerInterface
 
         if ($data->alias !== null) {
             $tags[] = 'aliased';
+        }
+
+        if ($data->framework) {
+            $tags[] = 'framework';
         }
 
         if ($data->parameters !== []) {
