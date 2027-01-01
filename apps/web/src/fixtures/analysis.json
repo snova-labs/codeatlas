@@ -223,7 +223,8 @@
                     "parameters": [],
                     "groups": [],
                     "priority": null,
-                    "global": false
+                    "global": false,
+                    "framework": false
                 },
                 "tags": [
                     "aliased"
@@ -241,7 +242,8 @@
                     "parameters": [],
                     "groups": [],
                     "priority": null,
-                    "global": false
+                    "global": false,
+                    "framework": false
                 },
                 "tags": [
                     "aliased"
@@ -2357,7 +2359,7 @@
             "middleware": 2,
             "groups": 0,
             "aliases": 2,
-            "files_analyzed": 2,
+            "files_analyzed": 3,
             "files_skipped": 0
         },
         "controllers": {

@@ -228,4 +228,21 @@ describe('demo fixture contract', () => {
       'listener::App\\Listeners\\UpdateOrderStatistics',
     ]);
   });
+
+  it('records whether middleware came from the app or from Laravel', () => {
+    const middleware = doc.graph.nodes.filter((n) => n.type === 'middleware');
+    expect(middleware.length).toBeGreaterThan(0);
+
+    for (const node of middleware) {
+      expect(node.metadata).toHaveProperty('framework');
+      expect(typeof node.metadata['framework']).toBe('boolean');
+    }
+
+    // The demo app registers `auth` with its own Authenticate class, so it
+    // must NOT be reported as Laravel's — the ordinary alias path wins over
+    // the framework table whenever the app declares the alias itself.
+    const auth = middleware.find((n) => n.id === 'middleware::auth');
+    expect(auth?.metadata['framework']).toBe(false);
+    expect(auth?.metadata['fqcn']).toBe('App\\Http\\Middleware\\Authenticate');
+  });
 });

@@ -780,3 +780,68 @@ recorded below.
 - Convention-based model pairing is nearly unreachable in practice, as above.
   If the `convention` count stays at zero across real codebases, the branch is
   worth re-examining rather than kept for completeness.
+
+## Sprint 7.7 — Middleware framework aliases (done)
+
+Laravel's own middleware aliases (`auth`, `can`, `verified`, `signed`,
+`throttle`, …) are supplied by the framework, so an app that uses them
+without re-registering has a route edge pointing at a node nothing
+produced. Surfaced in Sprint 7.6, where a `can:` route left
+`middleware::can` dangling in three join tests.
+
+### Decisions
+
+- **The alias table is asserted against Laravel's own
+  `Middleware::defaultAliases()` by reflection**, not against a copied
+  list. A copied list only proves the copy was copied; the reflection
+  test fails when Laravel changes the table. `laravel/framework` is now
+  a declared dev dependency of the package that tests against it.
+- **Compared by key, not by position.** The table is a lookup map, and
+  insisting on Laravel's declaration order would fail on a harmless
+  reshuffle — a false alarm teaches people to ignore the real one. The
+  first version of the test did exactly that and failed on identical
+  contents.
+- **A node appears only when something refers to it.** The table is not
+  a list to emit; an app that never writes `precognitive` should not
+  carry it. So the analyzer now reads route files for references, which
+  is its own domain: registration says what an app declares, routes say
+  what it uses.
+- **A name that is neither the app's nor Laravel's stays unresolved.**
+  Inventing a node would assert a class that may not exist.
+- **`subscribed` is deliberately absent** — Laravel adds it only when
+  Spark is installed, a runtime check an app's source does not show.
+- **`throttle` follows `throttleWithRedis()`**, which is a fact about
+  the app rather than about the framework, so `RegistrationData` carries
+  it.
+- **The UI names the source.** A framework node has a real class and no
+  file; without a line saying Laravel supplies it, the absent file reads
+  as a gap in the analysis.
+
+### Bugs surfaced
+
+- **The bootstrap extractor dropped alias strings from groups.**
+  `appendToGroup('api', ['throttle:60,1'])` was read by a class-only
+  reader, so the entry vanished — yet `RegistrationData` documents group
+  entries as "FQCN-or-alias", and the Kernel extractor has read both
+  since it was written. Declared and inert, seventh sprint running.
+- **The middleware README claimed route and middleware graphs "join with
+  zero dangling endpoints".** That was the bug. Corrected rather than
+  left standing.
+- **`CodeAtlasFactoryTest` asserted a bare `nodeCount()` of 5.** A count
+  is satisfied by any five nodes. Now names all six.
+
+### Carried forward
+
+- **Framework middleware _groups_ are still unreconciled.** A route
+  writing `->middleware('api')` makes the route analyzer emit
+  `middleware::api`; Laravel 11 defines `web` and `api` implicitly, so in
+  an app that does not redeclare them that endpoint has no node. It is a
+  different shape from aliases: the group node convention is
+  `middleware_group::api`, so the route analyzer and the middleware
+  analyzer disagree on the ID, and Laravel's default group _contents_ are
+  conditional in a way the alias table is not. Needs its own decision,
+  not a quiet widening of this one.
+- `append()`, `prepend()` and `priority()` still read classes only. A
+  string alias is legal there too, but `global` and the priority index
+  are keyed by FQCN, so accepting names there changes their meaning —
+  separate from this change.
