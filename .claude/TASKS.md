@@ -845,3 +845,88 @@ produced. Surfaced in Sprint 7.6, where a `can:` route left
   string alias is legal there too, but `global` and the priority index
   are keyed by FQCN, so accepting names there changes their meaning —
   separate from this change.
+
+## Sprint 7.8 — Standards audit (done)
+
+Seven sprints running, a declared standard turned out not to execute, each
+found by hand after the fact. This audit checked every declared standard
+against what actually runs, and made the mechanically checkable ones
+executable.
+
+### What was already sound
+
+- **The three package registries agree** — `composer.json`,
+  `phpunit.xml.dist` and `phpstan.neon.dist` all cover all 14 packages,
+  as do `.github/split-packages.json` and `CodeAtlasFactory`. Sprints 6.0
+  and 7.5 closed those.
+- **The PHP floor is exercised.** `^8.3` declared, 8.3 and 8.4 in CI.
+- **Rule 9 (no `any`) is genuinely enforced** — `no-explicit-any: error`
+  in ESLint plus `strict` and `noUncheckedIndexedAccess` in tsconfig. The
+  only constitution rule with real machinery behind it.
+- **Both git hooks are `100755`** and commitlint's scope enum bites: this
+  sprint's first commit was rejected for using `architecture`, which is
+  not in the enum. The Sprint 7.2 fix held.
+- **Rules 2, 3, 6 and 7 all held** — no analyzer imports another, each has
+  exactly one `AnalyzerInterface`, no `Illuminate` import in
+  contracts/core/scanner, every package has tests. On discipline alone,
+  across nine analyzer packages.
+
+### What was not
+
+- **Rector never ran at all.** `rector.php` passed `strictBooleans: true`
+  to `withPreparedSets()`, which Rector 2.x does not accept, and listed
+  `ReturnTypeFromStrictScalarReturnExprRector`, which it does not ship. So
+  `composer rector` errored instead of analyzing — and nothing in CI calls
+  it, so nobody saw. Both fixed; the set no longer exists upstream and
+  PHPStan level max already enforces strict boolean comparisons.
+- **Rector covered 6 of 14 packages** even if it had run. It now derives
+  its paths from the split manifest, so it cannot drift again.
+- **The Node floor was never tested and the job name lied.** CLAUDE.md
+  sets Node 20 LTS, `package.json` declares `>=20`, CI ran Node 22 under a
+  job named "Frontend (Node 20)". Now a matrix over 20 and 22.
+- **The CI format gate only ever saw `apps/web`.** Root JSON, YAML and
+  Markdown were formatted by lint-staged but checked by nothing, and ten
+  files had drifted.
+- **Prettier and pnpm were fighting over `pnpm-lock.yaml`.** No root
+  `.prettierignore` existed, so lint-staged reformatted the lockfile on
+  every commit that touched it, and the next `pnpm install` rewrote ~5000
+  lines of pure indentation back. Prettier reads its ignore file from the
+  working directory, and lint-staged ran it from `apps/web` — so the first
+  attempt at a root ignore file had its own commit's lockfile reformatted
+  on the way in. Root files are now formatted from the root.
+- **`composer test:coverage` declares `--min=90`** and CI sets
+  `coverage: none`, so the threshold is enforced nowhere. Recorded, not
+  changed: turning it on is a decision about what coverage is worth, not a
+  drift fix.
+
+### The durable part
+
+`tests/Architecture/` asserts the invariants rather than documenting them.
+`.github/split-packages.json` is the single list, and phpunit, PHPStan and
+Rector are each asserted to agree with it; three tool configs are asserted
+to load at all; and rules 2, 3, 6, 7 and 8 are checked directly.
+
+All fifteen assertions were mutation-tested. One did not survive: rule 3
+used a substring check, so `implements AnalyzerInterfaceX` still matched.
+It now asks the class through reflection.
+
+Four rules are deliberately untested, with reasons in the file. Rule 1 is
+the notable one — a `preg_` ban would be a false alarm, because the two
+real uses split a class name into words and read `{param}` from a URI, and
+neither reads PHP.
+
+### Carried forward
+
+- **Rector reports 68 files** now that it runs: 29 `FlipTypeControlToUse
+ExclusiveType`, 10 `ReadOnlyClass`, 8 `ClosureToArrowFunction`, 7
+  `AddTypeToConst`, and a handful of dead-code removals. All style or
+  modernization, no bugs. Applying them is its own PR with its own
+  judgment calls — `final readonly class` in particular — so Rector is
+  **not** in CI yet. Adding a gate that is immediately red is not enabling
+  a gate.
+- The dead-code findings are worth reading first: an unused `factory()`
+  parameter in the models analyzer, and unused private methods flagged in
+  a few extractors. Same class as the `GateData::handler` field that was
+  extracted and never used.
+- `composer check` runs lint, analyze and test, but not rector.
+- `apps/web/package.json` declares no `engines`.

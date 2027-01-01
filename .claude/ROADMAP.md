@@ -2,19 +2,19 @@
 
 ## Release Plan
 
-| Version | Codename | Contents | Status |
-|---------|----------|----------|--------|
-| v0.0.1 | Foundation | Infrastructure, CI, tooling | 🔜 Current |
-| v0.1.0 | First Light | Core, Contracts, Scanner, Route Analyzer, JSON Exporter, Basic Viewer | ⬜ |
-| v0.2.0 | Connections | Middleware Analyzer, Controller Analyzer | ⬜ |
-| v0.3.0 | Depth | Service Analyzer, Repository Analyzer | ⬜ |
-| v0.4.0 | Relationships | Model Analyzer, Database/Migration Analyzer | ⬜ |
-| v0.5.0 | Flow | Event Analyzer, Job Analyzer, Notification Analyzer | ⬜ |
-| v0.6.0 | Authority | Policy Analyzer, Schedule Analyzer, Cache Analyzer | ⬜ |
-| v0.7.0 | Big Picture | Dependency Graph (full), Architecture Dashboard | ⬜ |
-| v0.8.0 | Desktop | Tauri desktop app | ⬜ |
-| v0.9.0 | Editor | VS Code extension | ⬜ |
-| v1.0.0 | Atlas | Stable release, public API freeze | ⬜ |
+| Version | Codename      | Contents                                                              | Status     |
+| ------- | ------------- | --------------------------------------------------------------------- | ---------- |
+| v0.0.1  | Foundation    | Infrastructure, CI, tooling                                           | 🔜 Current |
+| v0.1.0  | First Light   | Core, Contracts, Scanner, Route Analyzer, JSON Exporter, Basic Viewer | ⬜         |
+| v0.2.0  | Connections   | Middleware Analyzer, Controller Analyzer                              | ⬜         |
+| v0.3.0  | Depth         | Service Analyzer, Repository Analyzer                                 | ⬜         |
+| v0.4.0  | Relationships | Model Analyzer, Database/Migration Analyzer                           | ⬜         |
+| v0.5.0  | Flow          | Event Analyzer, Job Analyzer, Notification Analyzer                   | ⬜         |
+| v0.6.0  | Authority     | Policy Analyzer, Schedule Analyzer, Cache Analyzer                    | ⬜         |
+| v0.7.0  | Big Picture   | Dependency Graph (full), Architecture Dashboard                       | ⬜         |
+| v0.8.0  | Desktop       | Tauri desktop app                                                     | ⬜         |
+| v0.9.0  | Editor        | VS Code extension                                                     | ⬜         |
+| v1.0.0  | Atlas         | Stable release, public API freeze                                     | ⬜         |
 
 ---
 
@@ -23,6 +23,7 @@
 **Goal:** Repository is set up, CI passes, all tooling configured. Zero features. Zero business logic.
 
 ### PHP Infrastructure
+
 - [ ] Initialize root `composer.json` with monorepo configuration
 - [ ] Create `packages/contracts/composer.json` with PSR autoloading
 - [ ] Create `packages/core/composer.json`
@@ -40,6 +41,7 @@
 - [ ] Write a single smoke test per package that passes
 
 ### Frontend Infrastructure
+
 - [ ] Initialize `apps/web/` with Vite + React + TypeScript
 - [ ] Configure Tailwind CSS
 - [ ] Install and configure shadcn/ui
@@ -52,12 +54,14 @@
 - [ ] Write a single smoke render test
 
 ### Monorepo Infrastructure
+
 - [ ] Initialize PNPM workspaces for frontend packages
 - [ ] Configure Turborepo for build orchestration
 - [ ] Create root `Makefile` with common commands
 - [ ] Create root `docker-compose.yml` for development (optional)
 
 ### CI/CD
+
 - [ ] GitHub Actions: PHP lint (Pint)
 - [ ] GitHub Actions: PHP static analysis (PHPStan)
 - [ ] GitHub Actions: PHP tests (Pest) — matrix across PHP 8.3, 8.4
@@ -69,6 +73,7 @@
 - [ ] Setup Release Please for automated releases
 
 ### Documentation
+
 - [ ] Create root README.md with project overview
 - [ ] Create CONTRIBUTING.md
 - [ ] Create LICENSE (MIT)
@@ -77,6 +82,7 @@
 - [ ] Create `.github/PULL_REQUEST_TEMPLATE.md`
 
 ### Deliverable
+
 A repository where `make test`, `make lint`, `make analyze` all pass with zero features. Every package has a skeleton with passing CI.
 
 ---
@@ -86,6 +92,7 @@ A repository where `make test`, `make lint`, `make analyze` all pass with zero f
 **Goal:** The foundation packages exist with real implementations. No analyzers yet.
 
 ### Contracts Package
+
 - [ ] `AnalyzerInterface`
 - [ ] `ScannerInterface`
 - [ ] `ExporterInterface`
@@ -107,6 +114,7 @@ A repository where `make test`, `make lint`, `make analyze` all pass with zero f
 - [ ] Package documentation
 
 ### Core Package
+
 - [ ] Container (minimal DI)
 - [ ] Configuration loader (array + file)
 - [ ] Plugin loader (auto-discovers analyzers/exporters)
@@ -145,6 +153,7 @@ A repository where `make test`, `make lint`, `make analyze` all pass with zero f
 **Goal:** First working analyzer. Scan a Laravel project, extract routes, export JSON.
 
 ### Route Analyzer
+
 - [ ] Implement `AnalyzerInterface`
 - [ ] Parse `routes/web.php`, `routes/api.php`, `routes/channels.php`, `routes/console.php`
 - [ ] Extract: URI, methods, name, controller, action, middleware, prefix, domain, where constraints
@@ -164,6 +173,7 @@ A repository where `make test`, `make lint`, `make analyze` all pass with zero f
 - [ ] Documentation
 
 ### JSON Exporter
+
 - [ ] Implement `ExporterInterface`
 - [ ] Produce JSON conforming to `JSON_SCHEMA.md`
 - [ ] Schema version stamping
@@ -179,6 +189,7 @@ A repository where `make test`, `make lint`, `make analyze` all pass with zero f
 **Goal:** A usable MVP. Install a Composer package, run `php artisan codeatlas:analyze`, see routes in a browser.
 
 ### Laravel Bridge
+
 - [ ] `CodeAtlasServiceProvider`
 - [ ] `codeatlas:scan` command
 - [ ] `codeatlas:analyze` command (with `--analyzer` filter)
@@ -191,6 +202,7 @@ A repository where `make test`, `make lint`, `make analyze` all pass with zero f
 - [ ] Documentation
 
 ### Basic Web UI
+
 - [ ] App shell with sidebar + canvas + inspector layout
 - [ ] Load JSON from API endpoint or file
 - [ ] Route list in sidebar
@@ -202,6 +214,7 @@ A repository where `make test`, `make lint`, `make analyze` all pass with zero f
 - [ ] Documentation
 
 ### v0.1.0 Release
+
 - [ ] Integration tests (end-to-end: install → scan → analyze → view)
 - [ ] README with installation instructions
 - [ ] Screenshots/GIFs in README
@@ -213,12 +226,14 @@ A repository where `make test`, `make lint`, `make analyze` all pass with zero f
 ## Phase 5 — Middleware + Controller Analyzers (v0.2.0)
 
 ### Middleware Analyzer
+
 - [ ] Parse middleware classes
 - [ ] Detect aliases, groups, priority
 - [ ] Map middleware to routes
 - [ ] Middleware flow visualization
 
 ### Controller Analyzer
+
 - [ ] Parse controller classes
 - [ ] Extract methods, dependencies, traits, return types, attributes
 - [ ] Constructor injection detection
@@ -230,12 +245,14 @@ A repository where `make test`, `make lint`, `make analyze` all pass with zero f
 ## Phase 6 — Service + Repository Analyzers (v0.3.0)
 
 ### Service Analyzer
+
 - [ ] Detect service classes (convention + interface-based)
 - [ ] Extract constructor dependencies
 - [ ] Map service → service dependencies
 - [ ] Service → repository edges
 
 ### Repository Analyzer
+
 - [ ] Detect repository classes
 - [ ] Map repository → model
 - [ ] Extract query methods
@@ -245,12 +262,14 @@ A repository where `make test`, `make lint`, `make analyze` all pass with zero f
 ## Phase 7 — Model + Database Analyzers (v0.4.0)
 
 ### Model Analyzer
+
 - [ ] Relationships (hasMany, belongsTo, etc.)
 - [ ] Scopes, casts, fillable, guarded, hidden
 - [ ] Observers, events
 - [ ] Factories
 
 ### Database Analyzer
+
 - [ ] Parse migration files
 - [ ] Extract tables, columns, indexes, foreign keys
 - [ ] Generate ER diagram data

@@ -63,6 +63,7 @@ contracts (zero dependencies)
 Zero-dependency package. Contains only interfaces, abstract classes, enums, and value objects that define the public API of every other package.
 
 Key interfaces:
+
 - `AnalyzerInterface` — every analyzer implements this
 - `ScannerInterface` — file discovery
 - `ExporterInterface` — output generation
@@ -72,6 +73,7 @@ Key interfaces:
 - `ParserInterface` — AST parsing abstraction
 
 Key value objects:
+
 - `ProjectContext` — discovered project metadata
 - `AnalysisResult` — output of an analyzer
 - `FileReference` — a discovered file with path and type
@@ -83,6 +85,7 @@ Key value objects:
 The engine. No framework code. No Laravel. No Symfony.
 
 Responsibilities:
+
 - **Plugin Loader** — discovers and registers analyzers/exporters
 - **Configuration** — loads and merges config from file/array
 - **Container** — minimal DI container (not Laravel's, not Symfony's)
@@ -93,6 +96,7 @@ Responsibilities:
 - **DTO Factory** — creates typed data objects from raw data
 
 The core container is intentionally minimal. It supports:
+
 - Binding interfaces to implementations
 - Singleton registration
 - Factory registration
@@ -104,6 +108,7 @@ The core container is intentionally minimal. It supports:
 Discovers files and directories. Returns a `ProjectContext`. Does NOT parse files.
 
 What it discovers:
+
 - `routes/` — route definition files
 - `app/Http/Controllers/` — controllers
 - `app/Http/Middleware/` — middleware
@@ -127,6 +132,7 @@ What it discovers:
 - `composer.json` — package metadata
 
 The scanner is configurable:
+
 - Custom paths can be added
 - Paths can be excluded via glob patterns
 - File extensions are configurable
@@ -136,6 +142,7 @@ The scanner is configurable:
 Not a standalone package — lives as a utility in `core`.
 
 Wraps `nikic/php-parser` v5 to provide:
+
 - AST generation from PHP source files
 - Node traversal utilities
 - Common extraction helpers (class name, methods, use statements, etc.)
@@ -145,12 +152,14 @@ The parser NEVER returns raw AST to analyzers. It returns structured DTOs.
 ### 5. Analyzers (`codeatlas/analyzer-*`)
 
 Each analyzer is an independent package that:
+
 1. Receives a `ProjectContext` (list of relevant files)
 2. Uses the parser to read those files
 3. Extracts domain-specific information
 4. Returns an `AnalysisResult` containing `Node[]` and `Edge[]`
 
 Analyzers MUST:
+
 - Implement `AnalyzerInterface`
 - Declare their `NodeType` and supported `EdgeType`s
 - Return only DTOs, never raw AST
@@ -158,6 +167,7 @@ Analyzers MUST:
 - Handle missing/malformed files gracefully (log, skip, continue)
 
 Analyzers MUST NOT:
+
 - Import from other analyzers
 - Access the filesystem directly (use scanner's `ProjectContext`)
 - Throw untyped exceptions
@@ -166,12 +176,13 @@ Analyzers MUST NOT:
 ### 6. Laravel Bridge (`codeatlas/laravel`)
 
 The only place Laravel-specific code exists. Provides:
+
 - `CodeAtlasServiceProvider` — registers all services
 - Artisan commands:
-  - `codeatlas:scan` — run scanner
-  - `codeatlas:analyze` — run specific or all analyzers
-  - `codeatlas:export` — export analysis results
-  - `codeatlas:serve` — start the web UI dev server
+    - `codeatlas:scan` — run scanner
+    - `codeatlas:analyze` — run specific or all analyzers
+    - `codeatlas:export` — export analysis results
+    - `codeatlas:serve` — start the web UI dev server
 - Config file: `config/codeatlas.php`
 - Route file: routes for the embedded web UI
 - View: a single Blade view that mounts the React app
@@ -179,6 +190,7 @@ The only place Laravel-specific code exists. Provides:
 ### 7. Exporters (`codeatlas/exporter-*`)
 
 Each exporter takes an `AnalysisResult` and outputs a specific format:
+
 - `exporter-json` — canonical JSON (required, always available)
 - `exporter-mermaid` — Mermaid diagram syntax
 - `exporter-plantuml` — PlantUML syntax
@@ -190,6 +202,7 @@ Each exporter takes an `AnalysisResult` and outputs a specific format:
 React + TypeScript application. Consumes JSON only.
 
 Layout:
+
 ```
 ┌──────────┬──────────────────────────────────┬───────────┐
 │          │                                  │           │
@@ -220,6 +233,7 @@ Styling: Tailwind CSS
 ### 9. Desktop (`@codeatlas/desktop`)
 
 Tauri application wrapping the web UI. Provides:
+
 - Native file system access (select project directory)
 - Native menu bar
 - Auto-updates
@@ -262,6 +276,7 @@ CodeAtlas\Contracts\Exceptions\
 ```
 
 Analyzers MUST catch parsing errors and continue. A malformed file must not crash the entire analysis. Instead:
+
 - Log a warning
 - Mark the file as `skipped` in the result
 - Continue with remaining files

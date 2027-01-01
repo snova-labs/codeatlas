@@ -3,6 +3,7 @@
 ## PHP Standards
 
 ### Version & Features
+
 - PHP 8.3+ required
 - Use constructor promotion everywhere
 - Use readonly properties by default
@@ -14,6 +15,7 @@
 - Use `readonly class` where all properties are readonly
 
 ### Code Style
+
 - Follow PSR-12 with the following additions
 - Enforced via Laravel Pint with preset `per` (PER Coding Style 2.0)
 - Max line length: 120 characters
@@ -23,22 +25,22 @@
 
 ### Naming Conventions
 
-| Element | Convention | Example |
-|---------|------------|---------|
-| Class | PascalCase | `RouteAnalyzer` |
-| Interface | PascalCase + `Interface` suffix | `AnalyzerInterface` |
-| Abstract class | `Abstract` prefix | `AbstractAnalyzer` |
-| Enum | PascalCase | `NodeType` |
-| Enum case | PascalCase | `NodeType::Controller` |
-| Method | camelCase | `analyzeRoutes()` |
-| Property | camelCase | `$routeCollection` |
-| Constant | UPPER_SNAKE | `MAX_DEPTH` |
-| Variable | camelCase | `$parsedResult` |
-| Config key | snake_case | `scan_paths` |
-| Event | PascalCase past tense | `AnalysisCompleted` |
-| Exception | PascalCase + `Exception` suffix | `ParserException` |
-| DTO | PascalCase + descriptive | `RouteData` |
-| Test | PascalCase + `Test` suffix | `RouteAnalyzerTest` |
+| Element        | Convention                      | Example                |
+| -------------- | ------------------------------- | ---------------------- |
+| Class          | PascalCase                      | `RouteAnalyzer`        |
+| Interface      | PascalCase + `Interface` suffix | `AnalyzerInterface`    |
+| Abstract class | `Abstract` prefix               | `AbstractAnalyzer`     |
+| Enum           | PascalCase                      | `NodeType`             |
+| Enum case      | PascalCase                      | `NodeType::Controller` |
+| Method         | camelCase                       | `analyzeRoutes()`      |
+| Property       | camelCase                       | `$routeCollection`     |
+| Constant       | UPPER_SNAKE                     | `MAX_DEPTH`            |
+| Variable       | camelCase                       | `$parsedResult`        |
+| Config key     | snake_case                      | `scan_paths`           |
+| Event          | PascalCase past tense           | `AnalysisCompleted`    |
+| Exception      | PascalCase + `Exception` suffix | `ParserException`      |
+| DTO            | PascalCase + descriptive        | `RouteData`            |
+| Test           | PascalCase + `Test` suffix      | `RouteAnalyzerTest`    |
 
 ### File Organization
 
@@ -198,6 +200,7 @@ final class RouteAnalyzerException extends AnalyzerException
 ## TypeScript Standards
 
 ### Configuration
+
 - Strict mode: `true` (all strict flags enabled)
 - Target: ES2022
 - No `any` — use `unknown` and narrow with type guards
@@ -207,16 +210,16 @@ final class RouteAnalyzerException extends AnalyzerException
 
 ### Naming Conventions
 
-| Element | Convention | Example |
-|---------|------------|---------|
-| Component | PascalCase | `GraphCanvas.tsx` |
-| Hook | camelCase with `use` prefix | `useGraphData.ts` |
-| Utility | camelCase | `formatNodeLabel.ts` |
-| Type/Interface | PascalCase | `RouteNode` |
-| Enum | PascalCase | `NodeType` |
-| Constant | UPPER_SNAKE | `MAX_ZOOM_LEVEL` |
-| Store | camelCase with `Store` suffix | `graphStore.ts` |
-| File | kebab-case for utils, PascalCase for components | `graph-utils.ts`, `GraphCanvas.tsx` |
+| Element        | Convention                                      | Example                             |
+| -------------- | ----------------------------------------------- | ----------------------------------- |
+| Component      | PascalCase                                      | `GraphCanvas.tsx`                   |
+| Hook           | camelCase with `use` prefix                     | `useGraphData.ts`                   |
+| Utility        | camelCase                                       | `formatNodeLabel.ts`                |
+| Type/Interface | PascalCase                                      | `RouteNode`                         |
+| Enum           | PascalCase                                      | `NodeType`                          |
+| Constant       | UPPER_SNAKE                                     | `MAX_ZOOM_LEVEL`                    |
+| Store          | camelCase with `Store` suffix                   | `graphStore.ts`                     |
+| File           | kebab-case for utils, PascalCase for components | `graph-utils.ts`, `GraphCanvas.tsx` |
 
 ### Component Structure
 
@@ -268,33 +271,33 @@ apps/web/src/
 
 ```typescript
 interface AnalysisNode {
-  id: string;
-  type: NodeType;
-  label: string;
-  metadata: Record<string, unknown>;
-  position?: { x: number; y: number };
-  file?: FileReference;
+    id: string;
+    type: NodeType;
+    label: string;
+    metadata: Record<string, unknown>;
+    position?: { x: number; y: number };
+    file?: FileReference;
 }
 
 interface AnalysisEdge {
-  id: string;
-  source: string;
-  target: string;
-  type: EdgeType;
-  label?: string;
-  metadata?: Record<string, unknown>;
+    id: string;
+    source: string;
+    target: string;
+    type: EdgeType;
+    label?: string;
+    metadata?: Record<string, unknown>;
 }
 
 interface AnalysisResult {
-  analyzer: string;
-  nodes: AnalysisNode[];
-  edges: AnalysisEdge[];
-  metadata: {
-    timestamp: string;
-    duration_ms: number;
-    files_analyzed: number;
-    files_skipped: number;
-  };
+    analyzer: string;
+    nodes: AnalysisNode[];
+    edges: AnalysisEdge[];
+    metadata: {
+        timestamp: string;
+        duration_ms: number;
+        files_analyzed: number;
+        files_skipped: number;
+    };
 }
 ```
 
@@ -341,6 +344,7 @@ describe('RouteAnalyzer', function () {
 ## Git Standards
 
 ### Branch Naming
+
 - `feat/scanner-base` — new feature
 - `fix/route-parser-crash` — bug fix
 - `refactor/core-container` — refactoring
@@ -349,6 +353,7 @@ describe('RouteAnalyzer', function () {
 - `chore/ci-pipeline` — tooling/infrastructure
 
 ### Commit Messages (Conventional Commits)
+
 ```
 feat(scanner): add configurable path exclusion
 fix(analyzer-routes): handle closure-based routes
@@ -360,6 +365,7 @@ perf(scanner): use lazy iterator for large projects
 ```
 
 ### PR Rules
+
 - One package per PR (never cross-package changes unless contracts change)
 - PR description must reference the task/issue
 - All CI must pass
